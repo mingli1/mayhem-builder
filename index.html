@@ -516,6 +516,17 @@ const muBrawlers=muSet('Aatrox Alistar Ambessa Amumu Belveth Blitzcrank Braum Br
 const muQuickEngage=muSet('Amumu Blitzcrank Gragas Malphite Nunu')
 const armorItems=muSet('2502 3050 3068 3075 3076 3109 3110 3143 3157 3190 3742 6333 6662 6665')
 const openingBuild=(bought         )=>bought.every(id=>components.includes(id)||bootIds.includes(id))
+
+// Share the timing rule across matchup counters, saved builds and alternatives.
+// Sylas also has an assassin path against squishy teams.
+function deferStormsurge(me       ,bought         ,picks         ){
+  return openingBuild(bought)&&!burstAssassins.has(me)&&me!=='Sylas'&&!picks.includes('Upgrade Stormsurge')
+}
+const manaCasters=muSet('Ahri Anivia Annie Aurora Cassiopeia Ezreal Fiddlesticks Gragas Heimerdinger Hwei Kaisa Karthus KogMaw Lillia Lissandra Lux Malphite Malzahar Mel MissFortune Morgana Neeko Nidalee Orianna Ryze Seraphine Swain Syndra Taliyah Teemo TwistedFate Veigar Velkoz Vex Viktor Xerath Ziggs Zilean Zoe Zyra')
+function prefersManaStart(s      ){
+  return openingBuild(s.bought)&&manaCasters.has(s.me)&&!isFrontline(s.me,s.bought,s.damage)&&
+    (s.damage||buildDamage(s.me,[]))==='AP'
+}
 function stackTargets(enemies         ,profiles              ){
   return muMatch(enemies,muBrawlers).filter(id=>!(muQuickEngage.has(id)&&profiles[id]?.kind==='AP'))
 }
@@ -1160,7 +1171,7 @@ function counters(me       ,enemies         ,bought         ,damage           ,p
     const threats=assassins.map(muName).slice(0,3)
     add('3157','Dodge burst from '+new Intl.ListFormat('en').format(threats))
   }
-  if(apDamage&&vulnerable.length>=2&&!stackedFront&&!bought.includes('4633')){
+  if(apDamage&&vulnerable.length>=2&&!stackedFront&&!bought.includes('4633')&&!deferStormsurge(me,bought,picks)){
     add('4646','Burst down '+vulnerable.length+' squishy targets')
   }
   if(picks.includes('Armored Impact')){
@@ -1434,6 +1445,7 @@ function priorityAugments(me       ,enemies         ,bought         =[],picks   
 const woundParts                      ={'3033':'3123','6609':'3123','3165':'3916','3075':'3076'}
 const woundIds=new Set([...Object.keys(woundParts),...Object.values(woundParts)])
 const offerId=(id       )=>woundParts[id]||id
+const manaStarters=new Set(['6655','2503','3118','6657','3003','3040'])
 
 function antiHealUpgrades(s      ){
   const part=s.bought.find(id=>components.includes(id))
@@ -1497,8 +1509,10 @@ function patchIndex(extra                      ,rarityMap                      ,
     const skipBurn=avoidLiandry(s.me,s.bought,(feed?.paths||[]).map(path=>path.slice(-3).map(itemId)))
     const skipRift=s.bought.includes('6653')
     const skipGuiseItem=(id       )=>(id==='6653'&&skipBurn)||(id==='4633'&&skipRift)
+    const holdStorm=deferStormsurge(s.me,s.bought,s.picks)
+    const skipSourceItem=(id       ,first=true)=>skipGuiseItem(id)||team.covered.has(id)||(first&&holdStorm&&id==='4646')
     const shown=new Set        ()
-    const blocked=(id       )=>team.covered.has(id)||skipGuiseItem(id)||(onHit&&!onHit.has(id))||(focused&&!pathFits(id,route.mode ))||
+    const blocked=(id       )=>skipSourceItem(id)||(onHit&&!onHit.has(id))||(focused&&!pathFits(id,route.mode ))||
       (apKatarina&&!grantsAP(id))||bootIds.includes(id)||shown.has(id)||conflict(id,s.bought)||(ownsWounds&&woundIds.has(id))
     const targets=burstTargets(enemies,profiles)
     const burst=burstPath(s.me,s.bought,s.damage,targets)
@@ -1579,7 +1593,9 @@ function patchIndex(extra                      ,rarityMap                      ,
       (id==='6333'&&!canBuildDance(s.me,s.bought,s.damage))).map(c=>({...c,kind:'core'         ,
       reason:woundIds.has(c.id)?'Anti-heal component':singles?'Item #'+(c.index+1):'Build #'+(c.index+1)+' · Core item '+c.position}))
     const rushRylai=(s.me==='Brand'||s.me==='AurelionSol')&&openingBuild(s.bought)&&(!s.damage||s.damage==='AP')
+    const manaFirst=!onHit&&prefersManaStart(s)
     if(rushRylai)core.sort((a,b)=>Number(b.id==='3116')-Number(a.id==='3116'))
+    else if(manaFirst)core.sort((a,b)=>Number(manaStarters.has(b.id))-Number(manaStarters.has(a.id)))
     // Reserve room for the two strongest counters, then display all core picks first.
     // Items shared by both lists keep their core position and matchup explanation.
     const alternatives=matchup.filter(m=>!core.some(c=>c.id===m.id))
@@ -1588,7 +1604,8 @@ function patchIndex(extra                      ,rarityMap                      ,
     const choices=[...priorityItems,...selected,...alternatives].map(c=>{
       const rank=matchup.findIndex(m=>m.id===c.id)
       const counter=matchup[rank]
-      const opener=rushRylai&&c.id==='3116'?(s.me==='Brand'?'Keep enemies slowed with Blaze':'Keep enemies in range of your Q'):''
+      const opener=rushRylai&&c.id==='3116'?(s.me==='Brand'?'Keep enemies slowed with Blaze':'Keep enemies in range of your Q'):
+        manaFirst&&c===selected[0]&&!priorityItems.length&&!counter&&manaStarters.has(c.id)?'Start with mana for more spell casts':''
       return {...c,counterRank:rank+1,opener,reason:onHit?.get(c.id)||opener||counter?.reason||c.reason,augment:counter?.augment,conditional:counter?.conditional,team:counter?.team}
     })
     const situational                                          =[]
@@ -1605,7 +1622,6 @@ function patchIndex(extra                      ,rarityMap                      ,
     const bootOrder=(feed?.boots||[]).map(name=>ids.get(normalize(name))||'').filter(id=>bootIds.includes(id))
     const boots=bootChoices(s.me,enemies,s.bought,s.damage,profiles,s.picks,bootOrder)
     const upgrades=onHit?[]:antiHealUpgrades(s).filter(x=>!apKatarina||grantsAP(x.id))
-    const skipSourceItem=(id       )=>skipGuiseItem(id)||team.covered.has(id)
     return {entries,choices,situational,priority,boots,upgrades,apKatarina,skipGuiseItem,skipSourceItem,burst:burst.length>0,route,focused,onHit:!!onHit}
   }
   return {options,augment,itemId,profile}
@@ -1637,9 +1653,14 @@ Object.assign(items,dataset.extraItems)
 const patch=patchIndex(dataset.extraItems,dataset.rarityMap,collection.champions)
 let editingEnemy=''
 function loadFeed(id       )                   {return collection?.champions[id]}
-function sourceBuilds(feed         ,skip                     ){
+function sourceBuilds(feed         ,skip                                   ){
   const groups=feed.paths.length?feed.paths:feed.other.map(n=>[n])
-  const rows=groups.map((names,i)=>names.some(name=>skip(patch.itemId(name)))?'':'<li value='+ (i+1) +'>'+names.map(esc).join(' → ')+'</li>').join('')
+  const rows=groups.map((names,i)=>{
+    // Four-item rows start with a component, followed by three completed items.
+    const first=Math.max(0,names.length-3)
+    if(names.some((name,j)=>skip(patch.itemId(name),j===first)))return ''
+    return '<li value='+ (i+1) +'>'+names.map(esc).join(' → ')+'</li>'
+  }).join('')
   if(!rows)return ''
   return '<details><summary>'+(feed.paths.length?'Core builds':'Item list')+'</summary><ol>'+rows+'</ol></details>'
 }
