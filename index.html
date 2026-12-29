@@ -54,14 +54,25 @@ kbd{display:grid;place-items:center;width:25px;height:26px;font-family:inherit;f
  .boot-choice .copy small{margin-top:0}
 }
 .notice{margin:-2px 0 16px;color:var(--second);font-size:13px;overflow-wrap:anywhere}
-.grade{background:var(--hover);font-size:14px;border-radius:8px;font-weight:650;min-width:31px;line-height:32px;text-align:center;color:var(--second)}
-.grade.S{background:var(--tint);color:var(--accent)}
-.augrank .grade{border-radius:6px;line-height:24px;min-width:26px;font-size:13px;font-weight:700}
-.grade.A{color:#9ac2ff;background:#1e324d}
-.grade.B{color:#cbb6ff;background:#352955}
-.grade.C{color:#ebc384;background:#3c3122}
-.grade.D{color:#f3aaaa;background:#48272c}
-.light .grade.S{color:#08644d}
+.grade{background:var(--hover);color:var(--second);text-align:center;font-weight:750}
+.augrank .grade{border-radius:7px;line-height:28px;min-width:30px;font-size:15px}
+/* Keep the tier separate from the icon's in-game rarity. The letter carries the grade even without color. */
+.grade.S,.picked:has(.slot-grade.S){
+  --prism:linear-gradient(125deg,#82faff 3%,#acfff1 25%,#fff1ad 43%,#ffbdfa 62%,#bba2ff 79%,#76e4ff 100%);
+}
+.grade.S{
+  color:#20163e;font-weight:900;
+  background:linear-gradient(145deg,#fff9 0 18%,transparent 19% 68%,#fff5 69% 76%,transparent 77%),
+    linear-gradient(40deg,#8061ee40 20%,transparent 21% 77%,#fff8 78%),var(--prism);
+  box-shadow:inset 0 0 0 1px #fffa,0 0 10px #94d8ff44;
+  text-shadow:0 1px #ffffff75;
+}
+.augrank .grade.S{font-size:18px}
+.light .grade.S{box-shadow:inset 0 0 0 1px #8b69cb80,0 1px 6px #8753d32b}
+.grade.A{color:#b4d6ff;background:#203e65}
+.grade.B{color:#decaff;background:#413167}
+.grade.C{color:#ffda9f;background:#4b3923}
+.grade.D{color:#ffbabe;background:#552b33}
 .light .grade.A{color:#2457a3;background:#e3efff}
 .light .grade.B{color:#5e408e;background:#efe9ff}
 .light .grade.C{color:#835600;background:#fff1d6}
@@ -279,7 +290,10 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 .empty-slot{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
 .empty-slot.pending,.empty-slot:hover{color:var(--accent);background:var(--tint);border-color:color-mix(in srgb,var(--accent) 61%,var(--tint))}
 .slot.filled .pic{width:var(--slot);height:var(--slot);border-radius:inherit;outline:1px solid var(--border);outline-offset:-1px}
-.slot-grade{position:absolute;bottom:-2px;left:-2px;display:grid;place-items:center;min-width:0;width:clamp(13px,calc(var(--slot) * .44),17px);aspect-ratio:1;border-radius:5px;box-shadow:0 0 0 1.5px var(--bg);font-size:clamp(10px,calc(var(--slot) * .31),11px);font-weight:750;line-height:1;pointer-events:none}
+.slot-grade{position:absolute;bottom:-2px;left:-2px;display:grid;place-items:center;width:clamp(14px,calc(var(--slot) * .47),18px);aspect-ratio:1;border-radius:5px;outline:1.5px solid var(--bg);font-size:clamp(11px,calc(var(--slot) * .35),13px);line-height:1;pointer-events:none}
+.picked:has(.slot-grade.S):not(:hover) .pic{outline:none;background:var(--prism);color:#20163e}
+.picked:has(.slot-grade.S) .pic img{inset:1.5px;width:calc(100% - 3px);height:calc(100% - 3px);border-radius:calc(var(--slot) * .18);padding:1px}
+.picked:has(.slot-grade.S) .pic:has(img.ready)>span{visibility:hidden}
 .slot.filled svg{position:absolute;top:-3px;right:-3px;padding:2px;width:15px;height:15px;background:var(--field);color:var(--second);border-radius:50%;box-shadow:0 0 0 1px var(--border);opacity:0}
 .slot.filled:hover svg,.slot.filled:focus-visible svg{opacity:1;color:var(--red)}
 .slot.filled:hover .pic{outline-color:var(--red)}
@@ -489,6 +503,8 @@ const items                      ={
   6694:"Serylda's Grudge",3814:'Edge of Night',6696:'Axiom Arc',3074:'Ravenous Hydra'
 }
 
+const woundParts                      ={'3033':'3123','6609':'3123','3165':'3916','3075':'3076'}
+const woundIds=new Set([...Object.keys(woundParts),...Object.values(woundParts)])
 const components=['1038','3070','3076','3077','3134','3123','3916','3140','2420','4003']
 const bootIds=['3006','3008','3009','3020','3047','3111','3158']
 const sheenItems=['3078','3508','3100','6662','2510']
@@ -568,7 +584,6 @@ const muSet=(names       )=>new Set(names.split(' '))
 const muPhysical=muSet('Aatrox Akshan Ambessa Aphelios Ashe Belveth Briar Caitlyn Camille Corki Darius Draven DrMundo Ezreal Fiora Gangplank Garen Gnar Graves Hecarim Illaoi Irelia JarvanIV Jax Jayce Jhin Jinx Kaisa Kalista Katarina Kayle Kayn Khazix Kindred Kled KogMaw KSante LeeSin Lucian MasterYi MissFortune MonkeyKing Naafiri Nasus Nilah Nocturne Olaf Pantheon Poppy Pyke Qiyana Quinn RekSai Renekton Rengar Riven Samira Senna Sett Sion Sivir Skarner Smolder Talon Tristana Trundle Tryndamere Twitch Urgot Varus Vayne Vi Viego Warwick Xayah XinZhao Yasuo Yone Yorick Yunara Zaahen Zed Zeri')
 const muAPItems=muSet('2503 2510 2522 3003 3040 3089 3100 3102 3115 3116 3118 3135 3137 3152 3157 3165 3916 4628 4629 4633 4645 4646 6653 6655 6657 8010')
 const muADItems=muSet('1038 2501 2512 2517 2523 3004 3031 3032 3033 3036 3042 3053 3071 3072 3073 3074 3078 3087 3095 3123 3134 3139 3142 3153 3156 3161 3179 3181 3302 3508 3748 3814 4003 4004 6333 6609 6610 6631 6672 6673 6676 6692 6694 6695 6696 6697 6698 6699')
-const muWounds=muSet('3123 3916 3076 3033 3165 6609 3075')
 const muShields=muSet('Ambessa Annie Camille Diana Ekko Ivern Janna JarvanIV Karma KSante LeeSin Lulu Lux Milio Mordekaiser Nautilus Orianna Poppy Rakan Rell Renata Riven Rumble Seraphine Senna Sett Shen Sion Skarner Sona TahmKench Taric Thresh Urgot Vi Viktor Volibear Yasuo Yone Yuumi')
 const muHealing=muSet('Aatrox Briar Darius DrMundo Fiora Fiddlesticks Gwen Illaoi Irelia Kayn Maokai Milio Nami Nilah Olaf Rengar Senna Seraphine Sona Soraka Swain Sylas Taric Trundle Vladimir Warwick XinZhao Yuumi Zaahen Zac')
 const teamHealers=muSet('Bard Janna Kayle Milio Nami Rakan Senna Seraphine Sona Soraka Taric Yuumi')
@@ -741,7 +756,7 @@ const adThreats=(team         ,profiles              )=>[...new Set(team)].filte
 function isFrontline(me       ,bought         ,damage           ){
   if(damage)return damage==='Tank'
   const defense=bought.filter(id=>tankGear.has(id)).length
-  const offense=bought.filter(id=>!muWounds.has(id)&&id!=='3006'&&['AD','AP'].includes(itemKind(id))).length
+  const offense=bought.filter(id=>!woundIds.has(id)&&id!=='3006'&&['AD','AP'].includes(itemKind(id))).length
   if(defense>offense&&(defense>=2||bought.includes('3084')))return true
   return muTanks.has(me)&&offense<=defense
 }
@@ -1151,10 +1166,28 @@ function burstPath(me       ,bought         ,damage                    ,targets 
   return burstPaths[me]
 }
 
+// Personal kit coverage only. An ally's cooldown is not necessarily available on your target.
+function kitCoverage(me       ,picks         ,enemies         ,profiles              ){
+  const ult=!picks.includes('Back To Basics')
+  const antiHeal=me==='Varus'?'Place E where they’ll fight to keep Grievous Wounds on them.':
+    ult&&me==='Katarina'?'Time Death Lotus to apply Grievous Wounds before they heal.':
+    ult&&me==='Singed'?'With R active, spread Poison Trail through their team to apply Grievous Wounds.':''
+  const note=antiHeal&&enemies.some(id=>muHealing.has(id)||profiles[id]?.healing)?antiHeal:''
+  // A one-time shield break does not cover repeated shields from multiple champions.
+  const breaker=me==='Renekton'||me==='Rell'||(me==='Blitzcrank'&&ult)
+  const breaksShields=breaker&&muMatch(enemies,muShields).length<2
+  const spellShield=picks.includes('Veil of Warding')||
+    ((me==='Sivir'||me==='Nocturne')&&enemies.filter(id=>engageSpells[id]||bootHardCC.has(id)).length<2)
+  const skip=(id       )=>!!antiHeal&&woundIds.has(id)||breaksShields&&id==='6695'||
+    spellShield&&(id==='3102'||id==='3814')
+  return {skip,note}
+}
+
 function destinyOptions(me       ,bought         ,picks         ,damage                    ,enemies         ,profiles              ){
   if(picks[0]!=='Weapon of Destiny'||!openingBuild(bought))return []
   const result                            =[]
-  const add=(id       ,reason       )=>{if(!result.some(x=>x.id===id))result.push({id,reason})}
+  const {skip}=kitCoverage(me,picks,enemies,profiles)
+  const add=(id       ,reason       )=>{if(!skip(id)&&!result.some(x=>x.id===id))result.push({id,reason})}
   const foes=(trait            )=>muThreats(enemies,trait,profiles)
   const tank=isFrontline(me,bought,damage)
   const magic=foes(muMagic).length
@@ -1219,9 +1252,10 @@ function avoidLiandry(me       ,bought         ,paths           =[]){
 function counters(me       ,enemies         ,bought         ,damage           ,profiles              ={},picks         =[],skipBurn=avoidLiandry(me,bought)){
   const options                                                                  =[]
   if(!me||bought.length>=6)return options
+  const {skip}=kitCoverage(me,picks,enemies,profiles)
   const physical=(damage&&damage!=='Tank'?damage:buildDamage(me,bought))==='AD'
   const add=(id       ,reason       ,augment=false)=>{
-    if(!conflict(id,bought)&&!options.some(x=>x.id===id))options.push({id,reason,augment})
+    if(!skip(id)&&!conflict(id,bought)&&!options.some(x=>x.id===id))options.push({id,reason,augment})
   }
   const shields=muMatch(enemies,muShields),heals=muMatch(enemies,muHealing)
   const observed=enemies.map(id=>profiles[id]?.healing).find(Boolean)
@@ -1230,7 +1264,7 @@ function counters(me       ,enemies         ,bought         ,damage           ,p
   const recipient=enemies.find(id=>id!==healer&&(profiles[id]?.watch||muHealing.has(id)||muMarksmen.has(id)))
   const assisted=healer&&recipient?'Cut '+muName(healer)+'’s healing on '+muName(recipient):''
   const antiHeal=physical?'3123':'3916'
-  const covered=bought.some(id=>muWounds.has(id))
+  const covered=skip(antiHeal)||bought.some(id=>woundIds.has(id))
   const finish=()=>{
     // Keep observed sustain in view even if a tank or augment occupies both top picks.
     if(observed&&!covered&&!options.slice(0,2).some(o=>o.id===antiHeal)){
@@ -1347,7 +1381,7 @@ function counters(me       ,enemies         ,bought         ,damage           ,p
     // Cover the majority threat before doubling up on armor or lifesteal.
     if(magic.length>=3&&!picks.includes('Armored Impact')){
       const index=options.findIndex(x=>['2504','3065','3091','3156','3190'].includes(x.id))
-      if(index>1&&!muWounds.has(options[1].id)&&!(stackedFront&&options[0].id==='6695')){
+      if(index>1&&!woundIds.has(options[1].id)&&!(stackedFront&&options[0].id==='6695')){
         options.splice(1,0,...options.splice(index,1))
       }
     }
@@ -1359,7 +1393,7 @@ function counters(me       ,enemies         ,bought         ,damage           ,p
   if(physical&&damage!=='Tank'&&shields.length===1&&muSustain.has(shields[0]))add('6695','Cut shields from '+muName(shields[0]))
   if(apDamage){
     const threat=Object.keys(engageSpells).find(id=>enemies.includes(id))
-    if(threat&&!bought.includes('3814')&&!picks.includes('Veil of Warding')&&!conflict('3102',bought)){
+    if(threat&&!bought.includes('3814')&&!skip('3102')&&!conflict('3102',bought)){
       const exposed=poke.length>=2
       options.push({id:'3102',reason:'Block '+muName(threat)+' '+engageSpells[threat]+(exposed?' · Poke can break the shield':''),conditional:openingBuild(bought)||exposed})
     }
@@ -1486,7 +1520,7 @@ const muLowMobility=muSet('Anivia Annie Aphelios Ashe Brand Cassiopeia Chogath D
 const muLongRange=new Set([...muPoke,...muSet('Anivia Aphelios AurelionSol Brand Heimerdinger Morgana Orianna Senna Syndra Taliyah TwistedFate Veigar Viktor Zilean')])
 function offensiveBuild(bought         ,damage           ){
   if(damage)return damage!=='Tank'
-  return bought.some(id=>!muWounds.has(id)&&(muAPItems.has(id)||muADItems.has(id)))
+  return bought.some(id=>!woundIds.has(id)&&(muAPItems.has(id)||muADItems.has(id)))
 }
 function critSustain(me       ,bought         ,picks         ,damage           ){
   if(isFrontline(me,bought,damage))return false
@@ -2172,8 +2206,6 @@ function summonerTip(me       ,spells           ,enemies         ,picks         
 
 
 // Keep the component until the other five slots are finished.
-const woundParts                      ={'3033':'3123','6609':'3123','3165':'3916','3075':'3076'}
-const woundIds=new Set([...Object.keys(woundParts),...Object.values(woundParts)])
 const offerId=(id       )=>woundParts[id]||id
 const manaStarters=new Set(['6655','2503','3118','6657','3003','3040'])
 const tearForms                      ={'3003':'3040','3004':'3042','3119':'3121'}
@@ -2277,6 +2309,8 @@ function patchIndex(extra                      ,rarityMap                      ,
       warning:kit.warnings[name],
       reason:Object.hasOwn(hints,name)?hints[name]:''})).filter(a=>fitsBridge(a.name,s.map)||s.picks.includes(a.name))
     const ownsWounds=s.bought.some(id=>woundIds.has(id))
+    const coverage=kitCoverage(s.me,s.picks,enemies,profiles)
+    const kitNote=ownsWounds||s.bought.length>=6?'':coverage.note
     const skipBurn=avoidLiandry(s.me,s.bought,(feed?.paths||[]).map(path=>path.slice(-3).map(itemId)))
     const skipRift=s.bought.includes('6653')
     const skipGuiseItem=(id       )=>(id==='6653'&&skipBurn)||(id==='4633'&&skipRift)
@@ -2293,7 +2327,7 @@ function patchIndex(extra                      ,rarityMap                      ,
     const skipBuildItem=(id       )=>!!stacking&&tearItems.has(id)&&id!==stacking||
       !!sheen&&sheen!==id&&sheenItems.includes(id)||
       !!corki&&(id==='3042'||(corki!=='mana'&&['3070','3004'].includes(id))||(corki==='mana'&&id==='3508'))
-    const skipSourceItem=(id       ,first=true)=>skipBuildItem(id)||excludeMalignance(id)||skipGuiseItem(id)||team.covered.has(id)||(first&&holdStorm&&id==='4646')
+    const skipSourceItem=(id       ,first=true)=>coverage.skip(id)||skipBuildItem(id)||excludeMalignance(id)||skipGuiseItem(id)||team.covered.has(id)||(first&&holdStorm&&id==='4646')
     const shown=new Set        ()
     const blocked=(id       )=>skipSourceItem(id)||(onHit&&!onHit.has(id))||(focused&&!pathFits(id,route.mode ))||
       (apKatarina&&!grantsAP(id))||bootIds.includes(id)||shown.has(id)||conflict(id,s.bought)||(ownsWounds&&woundIds.has(id))
@@ -2431,7 +2465,7 @@ function patchIndex(extra                      ,rarityMap                      ,
     const upgrades=onHit?[]:antiHealUpgrades(s).filter(x=>!apKatarina||grantsAP(x.id))
     const autoMode=s.damage||(isFrontline(s.me,s.bought)?'Tank':buildDamage(s.me,s.bought))
     const defensive=enemies.filter(id=>['Tank','Support'].includes(profiles[id]?.kind))
-    return {entries,choices,situational,priority,boots,upgrades,transform,autoMode,corki,corkiPaths,apKatarina,skipGuiseItem,skipSourceItem,burst:burst.length>0,route,focused,onHit:!!onHit,defensive}
+    return {entries,choices,situational,priority,boots,upgrades,transform,autoMode,corki,corkiPaths,apKatarina,skipGuiseItem,skipSourceItem,burst:burst.length>0,route,focused,onHit:!!onHit,defensive,kitNote}
   }
   return {options,augment,itemId,profile}
 }
@@ -3294,6 +3328,7 @@ function itemView(source            ,feed                   ){
   const title=n<6?ordinals[n]+' item':source.upgrades.length?'Finish anti-heal':unfinished?'Item slots full':'Build complete'
   const transform=source.transform
   const heading='<div class="spread heading"><h1 aria-live="polite">'+title+'</h1>'+(n===6?'':textBtn('bought',icon('plus')+' Add purchase'))+'</div>'+
+    (source.kitNote?'<p class="notice">'+esc(source.kitNote)+'</p>':'')+
     (transform?'<div class="edit-hint tear-progress">'+esc(items[transform.from])+' fully stacked? '+
       textBtn('buy:'+transform.to,'Mark as '+esc(items[transform.to]))+'</div>':'')
   if(source.upgrades.length){
