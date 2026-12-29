@@ -537,7 +537,7 @@ const muOnHit=muSet('Akshan Aphelios Ashe Belveth Briar Irelia Jax Jinx Kaisa Ka
 const muCritMelee=muSet('Corki Gangplank Graves MasterYi Nilah Tryndamere Viego Yasuo Yone')
 const muHybridHits=muSet('Belveth Kaisa Kalista Katarina Kayle KogMaw Varus Vayne')
 const muCleaver=muSet('Aatrox Ambessa Briar Camille Darius Fiora Garen Gnar Hecarim Illaoi Irelia JarvanIV Jax Kled LeeSin MonkeyKing Olaf Pantheon RekSai Renekton Riven Sett Trundle Urgot Vi Warwick XinZhao Zaahen')
-const muSustainBuy=muSet('3072 3074 3146 3153')
+const muSustainBuy=muSet('3008 3072 3074 3146 3153')
 // Separate front-loaded combos from sustained damage, poke and engage alone.
 const burstKits=muSet('Ahri Akali Akshan Annie Aurora Diana Ekko Elise Evelynn Fizz Gangplank Gragas Jayce Kassadin Katarina Kayn Khazix Leblanc Lissandra Lux Malphite Naafiri Neeko Nocturne Nunu Orianna Pantheon Qiyana Rengar Riven Shaco Syndra Talon Veigar Vex Vi Vladimir Zed Zoe')
 const adFighters=new Set([...muCleaver,...muSet('Belveth Kayn Naafiri Nasus Nocturne Shyvana Udyr Viego Volibear Yorick')])
@@ -959,6 +959,21 @@ const bootNotes                      ={
   '3006':'Attack speed for sustained damage','3008':'Omnivamp for sustain','3009':'Movement speed and slow resist',
   '3020':'Magic penetration for spells','3047':'Reduce basic attack damage','3111':'Magic resist and tenacity','3158':'Shorter ability cooldowns'
 }
+const bootAttackSpeed=new Set([...autoGear,...muSet('2510 3032 3078 3087 3115')])
+const spellMarksmen=muSet('Corki Ezreal Graves Jhin Lucian MissFortune Samira Smolder')
+function omnivampBootReason(me       ,poke        ,bought         ,picks         ,physical        ){
+  const marksman=physical&&(muMarksmen.has(me)||spellMarksmen.has(me)||me==='Nilah')
+  const healer=muHealing.has(me)&&(muBrawlers.has(me)||me==='Vladimir')
+  const attacker=physical&&muOnHit.has(me)
+  if(!marksman&&!healer&&!attacker)return
+  if(poke)return 'Omnivamp to recover between volleys'
+  if(healer)return 'Extra omnivamp for extended fights'
+  const speed=picks.some(name=>name==='Deft'||name==='Critical Rhythm'||name==='Dual Wield')||
+    bought.filter(id=>bootAttackSpeed.has(id)).length>=2
+  if(speed)return 'Pair attack speed with omnivamp'
+  const sustain=picks.some(name=>name==='Soul Siphon'||name==='Goredrink')||bought.some(id=>muSustainBuy.has(id))
+  if(marksman&&!sustain)return spellMarksmen.has(me)?'Omnivamp from spells and attacks':'Omnivamp to heal between trades'
+}
 function bootChoices(me       ,enemies         ,bought         ,damage           ,profiles              ={},picks         =[],bootOrder         =[]){
   const ranked                            =[]
   if(!me||me==='Cassiopeia'||bought.length>=6||bought.some(id=>bootIds.includes(id)))return ranked
@@ -977,7 +992,8 @@ function bootChoices(me       ,enemies         ,bought         ,damage          
   const physical=(damage||buildDamage(me,bought))==='AD'
   const support=muSupport.has(me)&&!offensiveBuild(bought,damage)
   const carry=physical&&(muMarksmen.has(me)||muOnHit.has(me)||muCritMelee.has(me))
-  const sustain=picks.some(x=>['Soul Siphon','Goredrink'].includes(x))||bought.some(x=>muSustainBuy.has(x))
+  const poke=muMatch(enemies,muPoke).length>=2
+  const vamp=tank||support?undefined:omnivampBootReason(me,poke,bought,picks,physical)
   const swift=()=>add('3009','Resist slows from '+muLabel(slows,'enemies'))
   const steel=()=>add('3047',picks.includes('Armored Impact')?'Armor for Armored Impact':
     attackers.length>=2?'Cut basic attack damage vs '+attackers.length+' foes':'Reduce basic attack damage')
@@ -1001,16 +1017,17 @@ function bootChoices(me       ,enemies         ,bought         ,damage          
     add('3158','Cast support spells more often')
     add('3009','Reposition to protect allies')
     add('3111','Magic resist and tenacity')
-  }else if(!physical){
-    add('3020','Magic penetration for spells')
-    add('3158','Cast spells more often')
-  }else if(carry){
-    if(!sustain&&(muMatch(enemies,muPoke).length>=2||me==='Jhin'||me==='Samira'))add('3008','Omnivamp between trades')
-    add('3006','Attack speed for sustained damage')
-    add('3008','Omnivamp for sustain')
   }else{
-    add('3158','Shorter ability cooldowns')
-    add('3008','Omnivamp for sustain')
+    if(vamp&&(spellMarksmen.has(me)||poke))add('3008',vamp)
+    if(!physical){
+      add('3020','Magic penetration for spells')
+      if(vamp)add('3008',vamp)
+      add('3158','Cast spells more often')
+    }else{
+      if(carry)add('3006','Attack speed for sustained damage')
+      else add('3158','Shorter ability cooldowns')
+      add('3008',vamp||bootNotes['3008'])
+    }
   }
   if(attackers.length>=2&&!pressure.some(x=>x.id==='3047')){
     steel()
@@ -1023,7 +1040,10 @@ function bootChoices(me       ,enemies         ,bought         ,damage          
     .map(id=>ranked.find(x=>x.id===id)||{id,reason:bootNotes[id]})
   const [first,...rest]=saved
   const lead=first||ranked[0]
-  const next=[...pressure,...rest,...ranked].find(x=>x.id!==lead.id)
+  // Preserve the first compatible patch pick and concrete defensive counters.
+  // A sustain fit can replace a generic second pick, including on AP healers.
+  const alternative=vamp?[{id:'3008',reason:vamp}]:[]
+  const next=[...pressure,...alternative,...rest,...ranked].find(x=>x.id!==lead.id)
   return next?[lead,next]:[lead]
 }
 function prefersCritFinish(me       ,bought         ,damage           ){
