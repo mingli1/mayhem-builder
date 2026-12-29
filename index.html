@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Mayhem Builder · ARAM Mayhem builds</title>
-<style>:root{color-scheme:dark;--bg:#0e0f11;--panel:#16171b;--field:#1b1d21;--hover:#25282e;--line:#2b2d33;--border:#393c43;--ink:#f5f6f8;--second:#acafb9;--muted:#9397a2;--accent:#69e0bb;--tint:#1c3730;--shadow:#0005;--gold:#f1c465;--purple:#c5adff;font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
-.light{color-scheme:light;--bg:#fafafa;--panel:white;--field:white;--hover:#f1f3f4;--line:#e1e3e6;--border:#c9cdd1;--ink:#17191c;--second:#52565f;--muted:#646974;--accent:#0a7d61;--tint:#dcf6ed;--shadow:#1c202310;--gold:#976000;--purple:#754dc4}
+<style>:root{color-scheme:dark;--bg:#0e0f11;--panel:#16171b;--field:#1b1d21;--hover:#25282e;--line:#2b2d33;--border:#393c43;--ink:#f5f6f8;--second:#acafb9;--muted:#9397a2;--accent:#69e0bb;--tint:#1c3730;--shadow:#0005;font:15px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.light{color-scheme:light;--bg:#fafafa;--panel:white;--field:white;--hover:#f1f3f4;--line:#e1e3e6;--border:#c9cdd1;--ink:#17191c;--second:#52565f;--muted:#646974;--accent:#0a7d61;--tint:#dcf6ed;--shadow:#1c202310}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
 #app{min-height:100svh;display:flex;flex-direction:column}
@@ -56,8 +56,7 @@ footer .textbtn{color:var(--muted);font-size:12px}
 #offers-list button{height:auto;min-height:46px;padding:6px 9px;line-height:1.35;text-align:left}
 #offers-list .augicon{width:29px;height:29px;border-radius:7px}
 .results button:hover,.results button[aria-selected=true]{background:var(--hover)}
-.results small{margin-left:auto;color:var(--muted)}
-.results svg{width:16px;visibility:hidden;color:var(--muted)}
+.results svg{margin-left:auto;width:16px;visibility:hidden;color:var(--muted)}
 .results [aria-selected=true] svg{visibility:visible}
 .none{padding:18px;text-align:center;font-size:14px!important;color:var(--second);margin:0!important}
 
@@ -124,9 +123,7 @@ h2{font-size:19px;letter-spacing:-.55px;font-weight:630}
 .copy{flex:1;font-size:13px;color:var(--second)}
 .copy strong{font-size:15px;color:var(--ink);font-weight:600;letter-spacing:-.25px}
 small{font-size:12px;color:var(--muted)}
-.copy small:not(.rarity){display:block;margin-top:3px}
-.rarity{margin-left:4px;font-size:11px;font-weight:500}
-.rarity.G{color:var(--gold)}.rarity.P{color:var(--purple)}
+.copy small{display:block;margin-top:3px}
 .style{margin-bottom:14px}
 
 .itemrow{padding:14px 4px}
@@ -365,7 +362,7 @@ function offerCatalog(){
     if(seen.has(normalize(name)))return false
     seen.add(normalize(name))
     return true
-  }).map(patch.augment)
+  })
 }
 
 function restore(){
@@ -407,10 +404,12 @@ function portrait(id       ,item=false){
 }
 function augmentIcon(name       ){
   const icons=dataset.augmentIcons
+  const rarityName=rarities[patch.augment(name).rarity]
+  const accessible=rarityName?'role="img" aria-label="'+rarityName+'"':'aria-hidden="true"'
   const src=icons&&Object.hasOwn(icons,name)?icons[name]:''
   const words=name.trim().split(/\s+/)
   const initials=words.length===1?words[0].slice(0,2):words[0][0]+words[1][0]
-  return '<span class="pic augicon" aria-hidden="true"><span>'+esc(initials.toUpperCase())+'</span>'+
+  return '<span class="pic augicon" '+accessible+'><span>'+esc(initials.toUpperCase())+'</span>'+
     (src?'<img loading="lazy" alt="" src="'+src+'">':'')+'</span>'
 }
 function augmentBadge(tier       ,position        ){
@@ -447,11 +446,10 @@ function dashboard(){
   const selected=s.picks.map(n=>btn('drop-picks:'+n,augmentIcon(n)+esc(n)+icon('close'),'Remove '+n,'chip picked')).join('')
   const shown=results.map(a=>{
     const position='position' in a&&typeof a.position==='number'?a.position:undefined
-    const label=rarities[a.rarity]?'<small class="rarity '+a.rarity+'">'+rarities[a.rarity]+'</small>':''
     const pick=full?'':btn('pick:'+a.name,'Pick','Pick '+a.name,'pick')
     const remove=comparing?btn('drop-offers:'+a.name,icon('close'),'Remove offer '+a.name,'iconbtn'):''
     return '<div class="augrow">'+augmentBadge(a.tier,position)+augmentIcon(a.name)+
-      '<div class="copy"><strong>'+esc(a.name)+'</strong> '+label+
+      '<div class="copy"><strong>'+esc(a.name)+'</strong>'+
       (a.reason?'<small>'+esc(a.reason)+'</small>':'')+
       '</div><div class="row">'+pick+remove+'</div></div>'
   }).join('')
@@ -483,7 +481,7 @@ function dialog(title       ,content       ){
   modal.querySelector('input')?.focus()
 }
 function info(){
-  dialog('Data & sources','<div class="details">'+(collection?'<p>OP.GG ARAM Mayhem · '+collection.patch+' · '+collection.collected+' · '+collection.count+' champions. Augments checked '+esc(collection.augmentsChecked||collection.collected)+'. Augment letters are OP.GG tiers. The number below each letter shows its position in the full list for that champion, even when filtered. Unlisted offers have no grade. Rarity labels use OP.GG, ARAM Zone and game data.</p><p>Item options follow OP.GG’s build order, skipping purchased and conflicting items. Build numbers refer to the list under Core builds. When no builds are available, item numbers refer to OP.GG’s item list.</p>':'<p>No OP.GG data available.</p>')+(collection&&isOld(collection.collected)?'<p>Check for patch changes.</p>':'')+'<p>Your match stays in this browser. Champion and item icons come from Riot Data Dragon. Augment icons come from OP.GG and Riot game assets via CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
+  dialog('Data & sources','<div class="details">'+(collection?'<p>OP.GG ARAM Mayhem · '+collection.patch+' · '+collection.collected+' · '+collection.count+' champions. Augments checked '+esc(collection.augmentsChecked||collection.collected)+'. Augment letters are OP.GG tiers. The number below each letter shows its position in the full list for that champion, even when filtered. Unlisted offers have no grade. Rarity filters use OP.GG, ARAM Zone and game data.</p><p>Item options follow OP.GG’s build order, skipping purchased and conflicting items. Build numbers refer to the list under Core builds. When no builds are available, item numbers refer to OP.GG’s item list.</p>':'<p>No OP.GG data available.</p>')+(collection&&isOld(collection.collected)?'<p>Check for patch changes.</p>':'')+'<p>Your match stays in this browser. Champion and item icons come from Riot Data Dragon. Augment icons come from OP.GG and Riot game assets via CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
 }
 
 function closeList(input                 ){
@@ -497,11 +495,11 @@ function show(input                 ){
   const list=input.closest('.lookup') .querySelector('.results')               
   if(!q&&['me','offers'].includes(kind))return closeList(input)
   const {me,picks,offers,bought}=state
-  const choices=kind==='offers'?offerCatalog().filter(a=>![...picks,...offers].includes(a.name)).map(a=>({id:a.name,name:a.name,note:rarities[a.rarity]||''})):
-    kind==='bought'?Object.entries(items).filter(([id])=>!conflict(id,bought)&&!(me==='Cassiopeia'&&['3020','3006','3008','3009','3158','3111','3047'].includes(id))).map(([id,name])=>({id,name,note:''})).sort((a,b)=>a.name.localeCompare(b.name)):
-    champs.map(c=>({...c,note:''}))
+  const choices=kind==='offers'?offerCatalog().filter(name=>![...picks,...offers].includes(name)).map(name=>({id:name,name})):
+    kind==='bought'?Object.entries(items).filter(([id])=>!conflict(id,bought)&&!(me==='Cassiopeia'&&['3020','3006','3008','3009','3158','3111','3047'].includes(id))).map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name)):
+    champs
   const found=search(choices,q).slice(0,kind==='me'||kind==='offers'?7:200)
-  list.innerHTML=found.map((o,i)=>'<button role="option" type="button" id="'+kind+i+'" aria-selected="'+(i===0)+'" tabindex="-1" data-do="'+esc(kind+':'+o.id)+'">'+(kind==='offers'?augmentIcon(o.name):portrait(o.id,kind==='bought'))+esc(o.name)+'<small>'+o.note+'</small>'+icon('enter')+'</button>').join('')||'<p class="none">'+(kind==='offers'?'No match in the reviewed augments.':'No matching results.')+'</p>'
+  list.innerHTML=found.map((o,i)=>'<button role="option" type="button" id="'+kind+i+'" aria-selected="'+(i===0)+'" tabindex="-1" data-do="'+esc(kind+':'+o.id)+'">'+(kind==='offers'?augmentIcon(o.name):portrait(o.id,kind==='bought'))+esc(o.name)+icon('enter')+'</button>').join('')||'<p class="none">'+(kind==='offers'?'No match in the reviewed augments.':'No matching results.')+'</p>'
   list.hidden=false
   list.scrollTop=0
   input.setAttribute('aria-expanded','true')
