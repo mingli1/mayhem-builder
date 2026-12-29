@@ -1133,7 +1133,8 @@ function bootChoices(me       ,enemies         ,bought         ,damage          
   // A sustain fit can replace a generic second pick, including on AP healers.
   const alternative=vamp?[{id:'3008',reason:vamp}]:[]
   const spell=spells.find(n=>['Exhaust','Cleanse','Ghost','Heal','Barrier','Ignite'].includes(n))
-  const haste=spell&&saved.some(x=>x.id==='3158')?[{id:'3158',reason:'Get '+spell+' back sooner between fights'}]:[]
+  // Ghost alone shouldn't displace a carry's sustain option.
+  const haste=spell&&!(spell==='Ghost'&&vamp)&&saved.some(x=>x.id==='3158')?[{id:'3158',reason:'Get '+spell+' back sooner between fights'}]:[]
   const next=[...pressure,...haste,...alternative,...rest,...ranked].find(x=>x.id!==lead.id)
   return next?[lead,next]:[lead]
 }
@@ -2038,7 +2039,18 @@ function snowballTips(me       ,picks         ,spells                   ){
 
 
 
-const initialSpells                    =['Flash','Snowball']
+// Some short-range initiators and assassins don't stay in melee for long.
+// Zoe and Vex also benefit from Mark upgrades despite playing at range.
+const markSpecialists=new Set(('Annie Aurora Elise Evelynn Fiddlesticks Gnar Karthus Kennen Lillia Lissandra '+
+  'Morgana Pyke Qiyana Rumble Samira Shaco Swain Sylas Urgot Vex Vladimir Zoe').split(' '))
+function startingSpells({me,spells}                     )                    {
+  if(spells)return [...spells]
+  if(me==='Yuumi')return ['Ignite','Heal']
+  if(!me||muBrawlers.has(me)||muDive.has(me)||markSpecialists.has(me))return ['Flash','Snowball']
+  // Backline enchanters can initiate from range. Taric is in the melee group.
+  if(muSupport.has(me))return ['Flash','Heal']
+  return ['Flash',muEngage.has(me)?'Snowball':'Ghost']
+}
 function readLoadout(s      )        {
   const {spells,map}=s
   const swaps=Object.fromEntries(s.picks.filter(n=>[0,1].includes(s.swaps?.[n]??-1)).map(n=>[n,s.swaps [n]]))
@@ -2054,8 +2066,8 @@ function spellGrant(pick       ,spells           )                   {
   if(['Flashbang','Flashy'].includes(pick)&&!spells.includes('Flash'))return 'Flash'
 }
 // Replay grants in pick order so undo restores the spell that was replaced.
-function equipped(s                         ){
-  const spells=[...(s.spells||initialSpells)]
+function equipped(s                                    ){
+  const spells=startingSpells(s)
   const changes                                                             =[]
   for(const name of s.picks){
     const grant=spellGrant(name,spells)
@@ -2172,7 +2184,7 @@ function bridgeTip(me       ,map                 ,picks         ,enemies        
   }
   return ''
 }
-function summonerTip(me       ,spells           ,enemies         ,picks         ,defensive         =[]){
+function summonerTip(me       ,spells           ,enemies         ,picks         ,defensive         =[],explicit=true){
   const divers=enemies.filter(id=>muDive.has(id)&&!defensive.includes(id)&&id!=='Malphite')
   const diver=divers.find(id=>['Katarina','Zed','Rengar','Kassadin','MasterYi','Fizz'].includes(id))||divers[0]
   const suppress=enemies.find(id=>['Malzahar','Warwick','Skarner'].includes(id))
@@ -2180,6 +2192,9 @@ function summonerTip(me       ,spells           ,enemies         ,picks         
   if(spells.includes('Cleanse')&&suppress)return 'Cleanse cannot break '+muName(suppress)+'’s suppression. Save it for another disable.'
   if(spells.includes('Exhaust')&&diver)return 'Exhaust '+muName(diver)+' as they commit, before the burst lands. Save peel for the next dive.'
   if(spells.includes('Ignite')&&healer)return 'Ignite '+muName(healer)+' before the big heal. Ping the target so allies focus during the debuff.'
+  // Reserve the limited tip slots for champion plays unless the default has a specific interaction.
+  if(spells.includes('Flash')&&picks.includes('Flashy'))return 'Use the first Flash to force a response. Leave time between charges before committing again.'
+  if(!explicit)return ''
   if(spells.includes('Ghost'))return closeIn(me)?
     'Start Ghost as allies close in. Run past their front line while their peel is down.':
     'Use Ghost as their front line advances so you can kite sideways and keep attacking.'
@@ -2190,7 +2205,6 @@ function summonerTip(me       ,spells           ,enemies         ,picks         
   if(spells.includes('Cleanse'))return 'Cleanse the root that sets up their burst. Keep moving through the follow-up slows.'
   if(spells.includes('Exhaust'))return 'Hold Exhaust for the damage dealer following the engage instead of the first tank in.'
   if(spells.includes('Ignite'))return 'Ignite before their support can heal the focus target. Call the target as you commit.'
-  if(spells.includes('Flash')&&picks.includes('Flashy'))return 'Use the first Flash to force a response. Leave time between charges before committing again.'
   return ''
 }
 
@@ -2972,13 +2986,13 @@ function engagePartnerTip(me       ,allies         ,locked        ){
 
 function championTips(me       ,picks         ,enemies         =[],allies         =[],loadout         ,defensive         =[]){
   const locked=picks.includes('Back To Basics')
-  const spells=equipped({...loadout,picks}).spells
+  const spells=equipped({...loadout,me,picks}).spells
   const base=(championPlans[me]||[]).flatMap(tip=>typeof tip==='string'?[tip]:locked?[]:[tip.ultimate])
     .filter(tip=>spells.includes('Flash')||!tip.includes('Flash'))
   if(!base.length)return []
   const {optional,active}=snowballTips(me,picks,spells)
   const mapPlay=bridgeTip(me,loadout?.map,picks,enemies,allies)
-  const spellPlay=summonerTip(me,spells,enemies,picks,defensive)
+  const spellPlay=summonerTip(me,spells,enemies,picks,defensive,!!loadout?.spells)
   if(mapPlay||spellPlay){
     const lead=[base[0],...active,mapPlay,spellPlay].filter(Boolean)
     const threats=matchupTips(me,enemies,picks,5-lead.length)
@@ -3157,7 +3171,7 @@ function loadoutRow(){
 }
 function spellDialog(slot       ){
   const {changes}=equipped(state)
-  const starting=state.spells||initialSpells
+  const starting=startingSpells(state)
   const swaps=changes.filter(c=>!c.before.includes(c.grant)).map(c=>
     '<h3 class="seen-title">'+esc(c.name)+' replaces</h3><div class="seen-row">'+c.before.map((name,i)=>
       btn('assign:'+i+':'+c.name,spellPic(name)+name,'','effect'+(i===c.slot?' selected':''))).join('')+'</div>').join('')
@@ -3439,9 +3453,10 @@ document.addEventListener('click',e=>{
   if(action==='set-spell'){
     const slot=Number(parts[0]),name=parts[1]            
     if(!Object.hasOwn(spellFiles,name)||![0,1].includes(slot))return
-    const pair=s.spells??=[...initialSpells]
+    const pair=startingSpells(s)
     if(pair[1-slot]===name)pair.reverse()
     else pair[slot]=name
+    s.spells=pair
     fitOnly=false
   }
   if(action==='assign'||action==='replace'){
