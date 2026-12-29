@@ -97,11 +97,11 @@ header .frame{display:grid;grid-template-columns:1fr auto 1fr;align-items:center
 .identity,.tools,nav,.tabs,.heading,.fit,.roster,.primary,.member,.forward,.tools .outline{display:flex;align-items:center}
 .identity{gap:13px;min-width:0}
 .identity .pic{width:43px;height:43px;border:1px solid var(--border)}
-.identity strong{font-size:22px;letter-spacing:-.7px;line-height:1.08}
+.identity strong{font-size:22px;letter-spacing:-.7px;line-height:1.08;overflow-wrap:anywhere}
 .tools{justify-content:flex-end;gap:6px}
 .outline,.primary{padding:8px 13px;font-size:13px;line-height:1.4;font-weight:550;border:1px solid var(--border);border-radius:9px}
 .outline svg{width:16px;height:16px}
-.tools .outline{margin-left:10px}
+.tools .outline{margin-left:6px;white-space:nowrap}
 .primary{background:var(--accent);color:var(--bg);border-color:transparent}
 .game{display:grid;grid-template-columns:minmax(0,1fr) 292px;grid-template-rows:auto 1fr;gap:15px clamp(30px,5.5vw,78px);padding-block:36px;align-items:start}
 .main-view{grid-row:1/3;min-width:0}
@@ -253,8 +253,7 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 .stage svg{width:16px;height:16px}
 .stage span{margin-left:auto;font-weight:500;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .stage:hover,.current .stage{color:var(--accent)}
-.slots{display:grid;gap:var(--gap);grid-template-columns:repeat(4,var(--slot))}
-.items .slots{grid-template-columns:repeat(6,var(--slot))}
+.slots{display:grid;gap:var(--gap);grid-template-columns:repeat(6,var(--slot))}
 .slot{display:grid;position:relative;place-items:center;gap:0;width:var(--slot);height:var(--slot);border-radius:9px;line-height:1;font-variant-numeric:tabular-nums;font-size:13px}
 .empty-slot{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
 .empty-slot.pending,.empty-slot:hover{color:var(--accent);background:var(--tint);border-color:color-mix(in srgb,var(--accent) 61%,var(--tint))}
@@ -278,7 +277,7 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 .fitbar+.auglist{max-height:max(285px,calc(100svh - 395px))}
 .game{padding-top:28px}
 @media(min-width:851px) and (max-width:1010px){
- nav{--slot:34px;--gap:5px;gap:18px}
+ nav{--slot:clamp(30px,calc(5vw - 12px),36px);--gap:5px;gap:18px}
  .identity{gap:9px}
  .identity strong{font-size:18px}
  .tools{gap:2px}
@@ -289,7 +288,7 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 @media(max-width:850px){
  header{top:-62px}
  header .frame{padding:12px 0;row-gap:12px;grid-template-rows:38px auto}
- nav{--gap:clamp(4px,1.3vw,7px);--slot:min(41px,calc((100vw - 54px - 8 * var(--gap)) / 10));gap:clamp(14px,4vw,26px);justify-content:center}
+ nav{--gap:clamp(4px,1.3vw,7px);--slot:min(41px,calc((100vw - 62px - 10 * var(--gap)) / 12));gap:clamp(14px,4vw,26px);justify-content:center}
  .stage{padding-bottom:6px}
  .slot{border-radius:7px}
  .game{padding-top:12px}
@@ -297,7 +296,7 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
  .augrow,.itemrow{scroll-margin-top:99px}
 }
 @media(max-width:540px){
- nav{--slot:calc((100vw - 30px - 8 * var(--gap) - 16px) / 10);gap:16px}
+ nav{--slot:calc((100vw - 30px - 10 * var(--gap) - 16px) / 12);gap:16px}
  .slot{font-size:12px}
  .stage{font-size:13px;gap:5px}
  .stage span{font-size:11px}
@@ -310,6 +309,13 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
  .stage svg{display:none}
  .stage{font-size:12px}
  .slot{border-radius:6px}
+}
+@media(max-width:420px){
+ nav{flex-direction:column;gap:7px;--slot:min(37px,calc((100vw - 130px - 5 * var(--gap)) / 6))}
+ .slot-group{display:flex;width:100%;justify-content:space-between;align-items:center}
+ .stage{width:auto;display:grid;justify-items:start;gap:0;padding:0;line-height:1.22}
+ .stage span{margin:0}
+ .stage svg{display:none}
 }
 @media(max-height:520px) and (orientation:landscape){
  nav{--slot:27px}
@@ -403,6 +409,7 @@ const exclusive=['3006 3008 3009 3020 3047 3111 3158','3036 3033 6694 3071 3302'
 
 ;
 
+const maxPicks=6
                                       
                                                                                                                                                                    
 const empty=()      =>({me:'',picks:[],offers:[],bought:[],enemies:[],allies:[]})
@@ -461,6 +468,7 @@ function opChoices(paths         ,owned         ,blocked                        
 ;
 
 
+
 // Kit traits, not pick-rate estimates. Only direct champion interactions qualify.
 const muSet=(names       )=>new Set(names.split(' '))
 const muPhysical=muSet('Aatrox Akshan Ambessa Aphelios Ashe Belveth Briar Caitlyn Camille Corki Darius Draven DrMundo Ezreal Fiora Gangplank Garen Gnar Graves Hecarim Illaoi Irelia JarvanIV Jax Jayce Jhin Jinx Kaisa Kalista Katarina Kayle Kayn Khazix Kindred Kled KogMaw KSante LeeSin Lucian MasterYi MissFortune MonkeyKing Naafiri Nasus Nilah Nocturne Olaf Pantheon Poppy Pyke Qiyana Quinn RekSai Renekton Rengar Riven Samira Senna Sett Sion Sivir Skarner Smolder Talon Tristana Trundle Tryndamere Twitch Urgot Varus Vayne Vi Viego Warwick Xayah XinZhao Yasuo Yone Yorick Yunara Zaahen Zed Zeri')
@@ -472,6 +480,16 @@ const muHealing=muSet('Aatrox Briar Darius DrMundo Fiora Fiddlesticks Illaoi Ire
 const muSustain=muSet('Ivern Janna Karma Lulu Lux Milio Nami Orianna Rakan Renata Senna Seraphine Shen Sona Soraka Taric Thresh Yuumi')
 const muTanks=muSet('Alistar Amumu Braum Chogath DrMundo Galio KSante Leona Malphite Maokai Nautilus Nunu Ornn Poppy Rammus Rell Sejuani Shen Sion Skarner TahmKench Taric Thresh Volibear Zac')
 const muBig=muSet('Chogath DrMundo Ornn Sion TahmKench Zac')
+// Opponents who typically stay in melee range. Brief assassin trades and
+// ranged poke from transforming champions do not guarantee a charged hit.
+const muBrawlers=muSet('Aatrox Alistar Ambessa Amumu Belveth Blitzcrank Braum Briar Camille Chogath Darius Diana DrMundo Fiora Galio Garen Gragas Gwen Hecarim Illaoi Irelia JarvanIV Jax KSante Kled Leona Malphite Maokai MasterYi MonkeyKing Mordekaiser Nasus Nautilus Nilah Nocturne Nunu Olaf Ornn Pantheon Poppy Rammus RekSai Rell Renekton Riven Sejuani Sett Shen Shyvana Singed Sion Skarner TahmKench Taric Trundle Tryndamere Udyr Vi Viego Volibear Warwick XinZhao Yasuo Yone Yorick Zaahen Zac')
+const muQuickEngage=muSet('Amumu Blitzcrank Gragas Malphite Nunu')
+const muBoots=muSet('3006 3008 3009 3020 3047 3111 3158')
+const armorItems=muSet('2502 3050 3068 3075 3076 3109 3110 3143 3157 3190 3742 6333 6662 6665')
+const openingBuild=(bought         )=>bought.every(id=>components.includes(id)||muBoots.has(id))
+function stackTargets(enemies         ,profiles              ){
+  return muMatch(enemies,muBrawlers).filter(id=>!(muQuickEngage.has(id)&&profiles[id]?.kind==='AP'))
+}
 const muMarksmen=muSet('Akshan Aphelios Ashe Caitlyn Draven Ezreal Jhin Jinx Kaisa Kalista Kindred KogMaw Lucian MissFortune Quinn Samira Senna Sivir Smolder Tristana Twitch Varus Vayne Xayah Yunara Zeri')
 const muOnHit=muSet('Akshan Aphelios Ashe Belveth Briar Irelia Jax Jinx Kaisa Kalista Kayle Kindred KogMaw MasterYi Quinn Tristana Trundle Twitch Varus Vayne Viego Warwick XinZhao Yasuo Yone Yunara')
 // Inventory overrides the champion's usual damage pattern when a build branches.
@@ -556,7 +574,7 @@ function isFrontline(me       ,bought         ,damage           ){
   if(damage)return damage==='Tank'
   const defense=bought.filter(id=>tankGear.has(id)).length
   const offense=bought.filter(id=>!muWounds.has(id)&&id!=='3006'&&['AD','AP'].includes(itemKind(id))).length
-  if(defense>offense&&(defense>=2||muTanks.has(me)))return true
+  if(defense>offense&&(defense>=2||bought.includes('3084')))return true
   return muTanks.has(me)&&offense<=defense
 }
 
@@ -567,12 +585,12 @@ function buildDamage(me       ,bought         )          {
   const ad=gear.filter(kind=>kind==='AD').length
   return (ap===ad?muPhysical.has(me):ad>ap)?'AD':'AP'
 }
-function counters(me       ,enemies         ,allies         ,bought         ,damage           ,profiles              ={})                            {
-  const options                            =[]
-  if(!me||!enemies.length||bought.length>=6)return options
+function counters(me       ,enemies         ,allies         ,bought         ,damage           ,profiles              ={},picks         =[]){
+  const options                                             =[]
+  if(!me||bought.length>=6)return options
   const physical=(damage&&damage!=='Tank'?damage:buildDamage(me,bought))==='AD'
-  const add=(id       ,reason       )=>{
-    if(!conflict(id,bought)&&!options.some(x=>x.id===id))options.push({id,reason})
+  const add=(id       ,reason       ,augment=false)=>{
+    if(!conflict(id,bought)&&!options.some(x=>x.id===id))options.push({id,reason,augment})
   }
   const shields=muMatch(enemies,muShields),heals=muMatch(enemies,muHealing)
   const tanks=muThreats(enemies,muTanks,profiles),magic=muThreats(enemies,muMagic,profiles)
@@ -583,6 +601,32 @@ function counters(me       ,enemies         ,allies         ,bought         ,dam
   const carry=muMarksmen.has(me)||muCritMelee.has(me)
   const stackedFront=tanks.length>=2&&!tank&&!support
   const targetTanks=muLabel(tanks,'tanks')
+  const targets=stackTargets(enemies,profiles)
+  const quest=picks.includes('Steel Your Heart')
+  if(quest)add('3084','Start stacking for Steel Your Heart',true)
+  else if(tank&&openingBuild(bought)&&targets.length>=2){
+    add('3084','Stack early on '+targets.slice(0,2).map(muName).join(' and ')+' for more damage')
+  }
+  if(picks.includes('Armored Impact')){
+    // The augment turns bonus armor into damage, even against pure magic teams.
+    // Keep item conflicts and prior purchases in the same filter as every other buy.
+    const armor=(id       ,why       )=>add(id,why+' for Armored Impact',true)
+    if(critThreats.length>=2)armor('3143','Crit defense and high armor')
+    if(autos.length>=2&&!muManaless.has(me))armor('3110','Slow attacks and stack armor')
+    if(magic.length>=2&&bought.some(id=>armorItems.has(id)))armor('6665','Magic resist and an armor boost')
+    armor('3143','Stack high armor and health')
+    if(magic.length>=2)armor('6665','Magic resist and an armor boost')
+    if(!muManaless.has(me))armor('3110','Stack high armor and haste')
+    armor('6665','Amplify bonus armor')
+    if(!physical&&!tank)armor('3157','Pair stasis with armor')
+    armor('2502','Add armor and sustain')
+    armor('3068','Add armor and a nearby burn')
+    armor('6662','Pair slows with armor')
+    armor('3742','Add armor and mobility')
+    // Reserve the first two positions even when magic damage is the main threat.
+    if(options.length>=3)return options.slice(0,3)
+  }
+  if(!enemies.length)return options
   if(tank){
     if(critThreats.length>=2)add('3143','Reduce crit damage from '+muLabel(critThreats,'crit threats'))
     if(autos.length>=2){
@@ -626,7 +670,7 @@ function counters(me       ,enemies         ,allies         ,bought         ,dam
     }else if(support)add('3190','Shield allies vs '+target)
     else add('3102','Magic resist vs '+target)
     // Cover the majority threat before doubling up on armor or lifesteal.
-    if(magic.length>=3){
+    if(magic.length>=3&&!picks.includes('Armored Impact')){
       const index=options.findIndex(x=>['2504','3065','3091','3102','3156','3190'].includes(x.id))
       if(index>1&&!muWounds.has(options[1].id)&&!(stackedFront&&options[0].id==='6695')){
         options.splice(1,0,...options.splice(index,1))
@@ -736,6 +780,15 @@ function augmentHints(me       ,enemies         ,allies         ,bought         
     }
     if(muTanks.has(me)||muEngage.has(me))hints['Searing Dawn']=ally+' can trigger your marks'
   }
+  const stacking=stackTargets(enemies,profiles)
+  if(bought.includes('3084'))hints['Steel Your Heart']='You already have Heartsteel'
+  else if(isFrontline(me,bought,damage)&&openingBuild(bought)&&stacking.length>=2){
+    hints['Steel Your Heart']='Stack Heartsteel on '+stacking.slice(0,2).map(muName).join(' and ')
+  }
+  if(picks.includes('Armored Impact'))hints.Fortified='More armor boosts Armored Impact damage'
+  if(picks.includes('Fortified')||bought.some(id=>armorItems.has(id))){
+    hints['Armored Impact']='Turn your bonus armor into damage'
+  }
   return hints
 }
 
@@ -757,7 +810,7 @@ function critSustain(me       ,bought         ,picks         ,damage           )
 // A matchup shortlist is separate from the champion's original tier and position.
 // Surface a response to each major threat before showing a second one for the same threat.
 function priorityAugments(me       ,enemies         ,bought         =[],picks         =[],damage           ,profiles              ={})         {
-  if(!me||enemies.length<2||picks.length>=4)return []
+  if(!me||picks.length>=maxPicks)return []
   const notes=augmentHints(me,enemies,[],bought,picks,damage,profiles)
   const groups                               =[]
   const add=(trait            ,minimum       ,names         )=>{
@@ -780,9 +833,10 @@ function priorityAugments(me       ,enemies         ,bought         =[],picks   
     add(muAutos,3,['Fortified'])
   }
   groups.sort((a,b)=>b.size-a.size)
-  const shortlist         =[]
+  const shortlist=['Steel Your Heart','Armored Impact','Fortified'].filter(name=>
+    notes[name]&&!picks.includes(name)&&(name!=='Fortified'||picks.includes('Armored Impact')))
   for(let i=0;i<4;i++)for(const group of groups)if(group.names[i])shortlist.push(group.names[i])
-  return shortlist.slice(0,5)
+  return [...new Set(shortlist)].slice(0,5)
 }
 
 ;
@@ -827,13 +881,13 @@ function patchIndex(extra                      ,rarityMap                      ,
     const ownsWounds=s.bought.some(id=>woundIds.has(id))
     const shown=new Set        ()
     const blocked=(id       )=>shown.has(id)||conflict(id,s.bought)||(ownsWounds&&woundIds.has(id))
-    const matchup                                                       =[]
+    const matchup                                                                        =[]
     if(s.bought.length<6){
       // Reserve at least two slots for alternatives from the champion's builds.
-      for(const counter of counters(s.me,enemies,allies,s.bought,s.damage,profiles)){
+      for(const counter of counters(s.me,enemies,allies,s.bought,s.damage,profiles,s.picks)){
         const id=offerId(counter.id)
         if(!catalogItems[id]||blocked(id))continue
-        matchup.push({kind:'matchup',id,name:catalogItems[id],reason:counter.reason})
+        matchup.push({kind:'matchup',id,name:catalogItems[id],reason:counter.reason,augment:counter.augment})
         shown.add(id)
         if(matchup.length===2)break
       }
@@ -933,7 +987,7 @@ function restore(){
     if(!champion(s.me))return
     const unique=(a         )=>Array.isArray(a)&&new Set(a).size===a.length
     if(![s.picks,s.offers,s.bought].every(unique))return
-    if(s.picks.length>4||s.offers.length>4||s.bought.length>6||!s.bought.every((x       )=>typeof x==='string'&&/^\d{3,7}$/.test(x)))return
+    if(s.picks.length>maxPicks||s.offers.length>4||s.bought.length>6||!s.bought.every((x       )=>typeof x==='string'&&/^\d{3,7}$/.test(x)))return
     if(!unique([...s.picks,...s.offers])||![...s.picks,...s.offers].every(n=>typeof n==='string'&&n.length>0&&n.length<=110))return
     const used=new Set([s.me])
     const team=(v        ,n       )=>Array.isArray(v)?v.filter(id=>champion(id)&&!used.has(id)&&used.add(id)).slice(0,n):[]
@@ -1045,7 +1099,7 @@ function enemyDialog(id       ){
 const ordinals=['First','Second','Third','Fourth','Fifth','Sixth']
 function slotGroup(tab                   ){
   const aug=tab==='augments'
-  const label=aug?'Augments':'Items',limit=aug?4:6,selected=aug?state.picks:state.bought
+  const label=aug?'Augments':'Items',limit=aug?maxPicks:6,selected=aug?state.picks:state.bought
   const active=tab===stage
   const slots=Array.from({length:limit},(_,i)=>{
     const value=selected[i],place=ordinals[i]+(aug?' augment':' item')
@@ -1085,7 +1139,7 @@ function teamBox(){
 }
                                                  
 function augmentsView(source            ){
-  const s=state,comparing=!!s.offers.length,full=s.picks.length>=4
+  const s=state,comparing=!!s.offers.length,full=s.picks.length>=maxPicks
   const pool=source.entries.filter(a=>!s.picks.includes(a.name))
   const results=pool.filter(a=>comparing?s.offers.includes(a.name):!rarity||rarity===a.rarity)
   if(comparing)for(const name of s.offers)if(!results.some(a=>a.name===name)){
@@ -1115,7 +1169,7 @@ function augmentsView(source            ){
   const fits=results.filter(eligible)
   const title=full?'Augments picked':comparing?'Choose an offer':'Pick an augment'
   const tip=!featured.length&&results.length>=3&&results.length===s.offers.length&&comparing&&results.some(a=>a.position)&&results.every(a=>['C','D','E'].includes(a.tier))?'<p class="reroll">Only lower tiers here. Consider a reroll if you have one.</p>':''
-  return '<div class="spread heading"><h1>'+title+'</h1><span class="round">'+(full?'4 picked':'Pick '+(s.picks.length+1)+' of 4')+'</span></div>'+
+  return '<div class="spread heading"><h1>'+title+'</h1><span class="round">'+(full?maxPicks+' picked':'Pick '+(s.picks.length+1)+' of '+maxPicks)+'</span></div>'+
     (full?'<p class="notice">Select a filled augment slot to change your picks.</p>'+btn('stage:items','Go to items'+icon('right'),'','primary'):(
     (s.offers.length<4?field('offers',comparing?'Add another offer':'Search or compare up to 4 offers'):'')+
     filter+tip+
@@ -1128,7 +1182,7 @@ function itemView(source            ,feed                   ){
   const heading='<div class="spread heading"><h1 aria-live="polite">'+title+'</h1>'+(n===6?'':textBtn('bought',icon('plus')+' Add purchase'))+'</div>'
   const list=source.choices.map((choice,i)=>{
     const {id,kind,reason}=choice
-    const note=kind==='matchup'?'<b>Matchup</b> · '+esc(reason):
+    const note=kind==='matchup'?'<b>'+(choice.augment?'Augment':'Matchup')+'</b> · '+esc(reason):
       reason==='Anti-heal component'?'Anti-heal component':feed?.paths.length?'Core build '+(choice.index+1):'Item list · #'+(choice.index+1)
     return btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small>'+note+'</small></span>'+icon('plus'),'','itemrow '+(i===0?'first ':'')+kind)
   }).join('')
@@ -1138,7 +1192,7 @@ function itemView(source            ,feed                   ){
 function dashboard(){
   const feed=loadFeed(state.me),source=patch.options(feed,state)
   const aug=stage==='augments'
-  const change=aug?(state.picks.length===4?'':btn('stage:items','Go to items'+icon('right'),'','forward')):btn('stage:augments',icon('spark')+(state.picks.length===4?'View augments':'Next augment')+icon('right'),'','forward next')
+  const change=aug?(state.picks.length===maxPicks?'':btn('stage:items','Go to items'+icon('right'),'','forward')):btn('stage:augments',icon('spark')+(state.picks.length===maxPicks?'View augments':'Next augment')+icon('right'),'','forward next')
   return playerBar()+'<main class="frame game"><section class="main-view">'+
     (aug?augmentsView(source):itemView(source,feed))+'</section>'+teamBox()+
     '<aside>'+change+'<div class="foot">'+textBtn('info','Mayhem Builder · Patch '+catalog.patch)+
@@ -1256,7 +1310,7 @@ document.addEventListener('click',e=>{
     fitOnly=false
     if(s.offers.length<4)focus='offers'
   }
-  if(action==='pick'&&s.picks.length<4&&!s.picks.includes(id)){
+  if(action==='pick'&&s.picks.length<maxPicks&&!s.picks.includes(id)){
     s.picks.push(id)
     s.offers=[]
     rarity=''
