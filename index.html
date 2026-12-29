@@ -383,6 +383,8 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 .remove-enemy svg{position:static}
 .enemy-member:has(.inspect:hover) svg{color:var(--second)}
 .edit-hint{font-size:12px;line-height:1.4;color:var(--muted);margin:9px 0 0}
+.tear-progress{display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;margin:0 0 12px}
+.tear-progress .textbtn{color:var(--accent);min-height:28px}
 .seen-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
 .seen-item{position:relative;border-radius:8px}
 .seen-item .pic{width:40px;height:40px}
@@ -1497,18 +1499,44 @@ const kitNotes                                     ={
   Zilean:{Archmage:'Q and W can refund each other for more double-bomb stuns.'},
   Ryze:{
     Overflow:'Mana boosts both your spell ratios and Overflow damage.',
-    'Mind to Matter':'Your passive grows your mana pool, which now grants health.',
+    'Mind to Matter':'Turn mana into health. Look for Lich Brain to turn that health into AP.',
+    'Lich Brain':'Pair with Mind to Matter for mana → health → AP.',
+    'Blue Barrier':'Q resets give you more casts to shield with. Watch your mana with Overflow.',
+    Eureka:'Mana items with Seraph’s give AP that also speeds up your spell rotation.',
     'Back To Basics':'Trade Realm Warp for faster, harder-hitting Q resets.'
   },
+  Kassadin:{
+    'Blue Barrier':'Stacked Riftwalk costs more mana and gives a bigger shield on entry.',
+    Overflow:'Stack mana for R damage, but budget for the return jump at double cost.'
+  },
+  Karthus:{
+    'Blue Barrier':'Repeated Q casts shield you while you fight inside E.',
+    Overflow:'Mana boosts the whole rotation. Save enough for R before toggling E.'
+  },
+  Vladimir:{
+    ADAPt:'Overlord’s Bloodmail turns bonus health into AD that ADAPt can convert to AP.',
+    'Lich Brain':'Your health purchases now give AP alongside Crimson Pact.'
+  },
+  Swain:{'Lich Brain':'Soul Fragments give permanent health. Lich Brain rewards that with AP.'},
+  Chogath:{'Lich Brain':'Each Feast stack gives health that also feeds your AP.'},
+  Veigar:{Eureka:'Your permanent AP stacks shorten the wait between cages.'},
+  Vayne:{
+    'Double Tap':'Crit to apply extra Silver Bolts stacks. Stay on one target.',
+    'Critical Rhythm':'Pair with Double Tap to stack Silver Bolts faster as crits ramp your attack speed.'
+  },
+  Samira:{'Fey Magic':'Inferno Trigger can polymorph several enemies as you dive in.'},
   Taliyah:{'Back To Basics':'Trade your wall for more Q volleys and E minefields.'},
   TahmKench:{
     Goliath:'Extra size extends Tongue Lash range immediately.',
     'Tank Engine':'Takedowns grow your size and extend Q range.',
+    'Lich Brain':'Health adds passive damage and now AP for your Q.',
+    ADAPt:'On a health build, Bloodmail’s bonus AD becomes AP for Q.'
   },
   Rammus:{'Armored Impact':'Turn on W before attacking to use its extra armor.'},
   Urgot:{'Tap Dancer':'W fires rapidly, stacking speed as you circle for shotgun hits.',
     'Heavy Hitter':'W repeatedly applies health-based on-hit damage.'},
-  MasterYi:{'Mystic Punch':'Alpha Strike applies on-hits, helping refund its own cooldown.'},
+  MasterYi:{'Mystic Punch':'Alpha Strike applies on-hits, helping refund its own cooldown.',
+    'Double Tap':'Crit attacks repeat on-hits. Pair with Mystic Punch to cycle Q.'},
   Yasuo:{'Mystic Punch':'Q applies on-hits to the first target and helps refund cooldowns.'},
   Yone:{'Mystic Punch':'Q applies on-hits to the first target and helps refund cooldowns.'},
   Hecarim:{'Ethereal Weapon':'Q can apply on-hits across the melee pile. Look for Mystic Punch.',
@@ -1517,7 +1545,8 @@ const kitNotes                                     ={
   Kaisa:{'Ethereal Weapon':'Your spells add Plasma stacks from range.',
     'BEES!!!':'Hive hits help finish the Plasma stacks from W.'},
   Aurora:{'Ethereal Weapon':'Q and E stack your three-hit passive faster.'},
-  Katarina:{'Ethereal Weapon':'Spread your on-hit effects with Q and dagger pickups.'},
+  Katarina:{'Ethereal Weapon':'Spread your on-hit effects with Q and dagger pickups.',
+    'Fey Magic':'Wait for enemies to group so Death Lotus can polymorph multiple targets.'},
   Fizz:{Dashing:'More E casts to dodge burst or dive again.'},
   Pyke:{Dashing:'Shorten the wait between Phantom Undertow dashes.'},
   Riven:{Dashing:'Extra haste on both your Q dashes and E shield.'},
@@ -1553,6 +1582,8 @@ const snipes                      ={
   Morgana:'W pool',MissFortune:'E slow',Seraphine:'E',Kaisa:'W'
 }
 const heals                      ={
+  Janna:'Shield an ally before the fight, then release butterflies with W.',
+  Lulu:'Shield your carry with E, then use Q to send butterflies at their target.',
   Sona:'W shields several allies and charges butterflies quickly.',
   Yuumi:'Repeated E shields charge butterflies for your next Q.',
   Karma:'Mantra E can charge butterflies across your whole team.',
@@ -1575,6 +1606,20 @@ const interrupts                      ={Blitzcrank:'Blitzcrank E',Alistar:'Alist
 const channelUlts=['Katarina','Samira','MissFortune','Nunu','Velkoz','Malzahar']
 const needsUlt=['Jeweled Bracelet','Ultimate Recursion','Ultimate Revolution','Ultimate Awakening',
   'Ultimate Unstoppable',"Can't Touch This",'Final Form','Fey Magic',"It's Killing Time",'Arcane Axiom']
+
+// Only surface a partner once the player has actually picked the other half.
+// Keep the feed's tier and position, including for unusual build paths.
+const barrierCasters=['Ryze','Kassadin','Karthus']
+const healthCasters=['Vladimir','Swain','TahmKench','Chogath']
+const burnCasters                      ={
+  Brand:'Spread Blaze with E',Malzahar:'Spread E through the wave',AurelionSol:'Trap several targets in E',
+  Lillia:'Clip several targets with Q',Swain:'Keep enemies inside R'
+}
+const supportBursts                      ={
+  Sona:'W near your frontline',Seraphine:'Shield your frontline with W',Karma:'Shield your diver with E',
+  Nami:'Bounce W through your diver',Milio:'Put W on your frontline',Lulu:'Shield your diver with E',
+  Janna:'Shield your diver with E'
+}
 
 // A mixed set of common builds can include Heartsteel even when the most
 // likely build is AP. Require stronger evidence for a cross-class purchase.
@@ -1618,17 +1663,79 @@ function championInteractions(s      ,foes              ){
     const poison=allies?.find(id=>['Teemo','Singed','Twitch'].includes(id))
     if(poison)focus('Warlock Juicebox',poison+' can poison targets for your E. Chain it for extra healing.')
   }
-  if(me==='Ryze'&&has('Overflow'))focus('Mind to Matter','Get health from the mana you stack for Overflow.')
+  if(!ult&&me==='Kassadin'){
+    delete notes['Blue Barrier']
+    delete notes.Overflow
+  }
+  if(!ult&&me==='Karthus')delete notes.Overflow
+  if(!ult&&me==='Chogath')delete notes['Lich Brain']
+  if(stacks[me]&&picks.length<3)notes['Stackosaurus Rex']=stacks[me]
+  if(heals[me])notes['Enchanting Butterflies']=heals[me]
+  if(!has('Tickle Monster')){
+    const pair=(a       ,b       ,whyB       ,whyA       )=>{
+      if(has(a)&&!has(b))focus(b,whyB)
+      if(has(b)&&!has(a))focus(a,whyA)
+    }
+    if(me==='Ryze'&&(!s.damage||s.damage==='AP')){
+      pair('Mind to Matter','Lich Brain',
+        'Ryze Exodia · Your bonus health from mana now grants AP. Stack mana with Seraph’s.',
+        'Ryze Exodia · Feed Lich Brain with bonus health from your mana pool.')
+      if(has('ADAPt')&&!has('Mind to Matter'))
+        focus('Mind to Matter','ADAPt combo · Stack mana for health, then convert Bloodmail’s AD to AP.')
+      else if(has('Overflow')&&!has('Mind to Matter')&&!has('Lich Brain'))
+        focus('Mind to Matter','Get health from the mana you stack for Overflow.')
+      if(has('Mind to Matter')&&(has('Lich Brain')||has('ADAPt'))){
+        if(!has('Overflow'))focus('Overflow','Your stacked mana now boosts damage too. Budget for the higher spell costs.')
+        if(!has('Eureka'))focus('Eureka','Turn your converted AP into haste for more spell rotations.')
+      }
+      // Legacy roll. Keep its recorded row searchable without encouraging rerolls for it.
+      if(!has('ADAPt'))warnings.ADAPt='Availability uncertain. Only plan for Manamune if offered.'
+    }
+    if(barrierCasters.includes(me)&&(ult||me==='Ryze')&&ap&&!tank){
+      pair('Overflow','Blue Barrier',
+        'Overflow raises mana costs, giving larger shields per cast. Watch your mana.',
+        'Spend more per cast for bigger Blue Barrier shields. Stack mana first.')
+    }
+    if(healthCasters.includes(me)&&s.damage!=='AD'&&(me!=='Chogath'||ult)){
+      pair('Goliath','Lich Brain','Goliath increases the bonus health Lich Brain turns into AP.',
+        'Grow your health pool to get more AP from Lich Brain.')
+      if(has('ADAPt')&&!has('Goliath'))focus('Goliath','More health for Bloodmail. ADAPt turns the extra AD into AP.')
+    }
+    if(me==='Veigar'&&(picks.length<3||has('Stackosaurus Rex')))pair('Stackosaurus Rex','Eureka',
+      'Turn extra passive AP into haste for more cages.','Stack AP faster to keep growing Eureka’s haste.')
+    if(burnCasters[me]&&(me!=='Swain'||ult)){
+      const spread=burnCasters[me]
+      notes['Magic Missile']=spread+' to launch missiles at more champions.'
+      pair('Infernal Conduit','Magic Missile',spread+'. Use Conduit refunds to cast again for more missiles.',
+        spread+'. Conduit refunds give you more casts to trigger Magic Missile.')
+    }
+    if(me==='Smolder')pair('Vulnerability','Jeweled Gauntlet',
+      'Let the Q hit crit alongside your Vulnerability burn. They don’t double-crit.',
+      'Add crits to the evolved Q burn and item damage. No double crit on the same hit.')
+    if(ult&&(me==='Katarina'||me==='Samira'))pair('Fey Magic','Ultimate Unstoppable',
+      'Protect the R channel so you can polymorph the whole group.',
+      'Your protected R can polymorph multiple targets as you channel.')
+    if(me==='MasterYi')pair('Mystic Punch','Double Tap',
+      'Crit attacks repeat the on-hit refund from Mystic Punch.',
+      'Double Tap crits apply an extra cooldown refund between Alpha Strikes.')
+    if(me==='Vayne')pair('Double Tap','Critical Rhythm',
+      'Get more crits for Double Tap and ramp attack speed on the same target.',
+      'Critical Rhythm adds crit chance and speed for repeated Silver Bolts stacks.')
+    if(supportBursts[me]){
+      const trigger=supportBursts[me]
+      notes['Sonic Boom']=trigger+' as they engage to slow nearby enemies.'
+      pair('Enchanting Butterflies','Sonic Boom',trigger+' to slow enemies while charging butterflies.',
+        trigger+' to charge butterflies, then hit a slowed enemy.')
+    }
+  }
   if(me==='TahmKench'&&has('Tank Engine'))focus('Goliath','Stack size with Tank Engine for even longer Q range.')
   if(me==='TahmKench'&&has('Goliath'))focus('Tank Engine','Keep extending Q range after Goliath with takedowns.')
   if(me==='Malphite'&&tank)notes['Armored Impact']='Your W grants extra armor while Granite Shield holds.'
   if(me==='Rammus'&&enemies.some(id=>foes[id]?.autos))first.push('Armored Impact')
   if(pets[me]&&(ult||!['Annie','Ivern'].includes(me)))notes.Minionmancer='More health and damage for '+(me==='Shaco'&&!ult?'boxes':pets[me])+'.'
-  if(stacks[me]&&picks.length<3)notes['Stackosaurus Rex']=stacks[me]
   if(spins[me]&&(ult||!['Katarina','Samira'].includes(me)))notes['Spin To Win']='More damage and haste on '+spins[me]+'.'
   if(snipes[me])notes['Skilled Sniper']='Hit from 600+ range to shorten your '+snipes[me]+' cooldown.'
   if(me==='Seraphine'&&allies?.includes('Ashe'))focus('Skilled Sniper','Follow Ashe slows with long-range E roots to refund E.')
-  if(heals[me])notes['Enchanting Butterflies']=heals[me]
   if(ap&&sustained[me]&&!notes['Warlock Juicebox'])notes['Warlock Juicebox']='Keep healing through fights with '+sustained[me]+'.'
   if(ap&&['Gwen','Kayle','Ekko','Fizz','Kaisa'].includes(me))notes.Marksmage='Your AP adds physical damage to basic attacks.'
   if(ap&&slowMages.includes(me)&&owns('3116'))focus('Ice Cold',"Repeated spell hits refresh the stronger Rylai's slow.")
@@ -1673,9 +1780,35 @@ function interactionItems(s      ,foes              ){
     if(!ap&&!tank&&['Aatrox','Riven','Ambessa','Vi','JarvanIV','XinZhao','Renekton','Hecarim'].includes(me))
       add('6610','Apex Inventor shortens the heal cooldown per target')
   }
-  if(me==='Ryze'&&ap&&!tank&&(has('Overflow')||has('Mind to Matter'))){
-    if(owns('3040')||owns('3003'))add('2522','Turn your extra mana into a burst of spell damage')
-    else add('3040','Stack mana for stronger spells and a larger shield')
+  if(me==='Ryze'&&(!s.damage||s.damage==='AP')){
+    const adapt=has('ADAPt'),mind=has('Mind to Matter'),lich=has('Lich Brain')
+    const seraph=owns('3040'),sword=owns('3004')||owns('3042')
+    if(adapt||mind||has('Overflow')||has('Blue Barrier')||lich){
+      if(!seraph&&!owns('3003'))add('3040',adapt&&!sword?'Finish stacking Seraph’s before starting Manamune':
+        mind&&lich?'Stack mana for health from Mind to Matter and AP from Lich Brain':'Stack mana for stronger spells and a larger shield')
+      if(adapt&&seraph&&!sword&&!(mind&&bought.length===5&&!owns('2501')))
+        add('3004','ADAPt turns Manamune’s mana-based AD into AP'+(mind&&!owns('2501')&&bought.length<5?'. Then Bloodmail.':'.'))
+      if(adapt&&mind&&(seraph||sword||owns('6657')))
+        add('2501','Mind to Matter gives health. Bloodmail turns it into AD, then ADAPt gives AP.')
+      if(mind&&lich&&seraph&&!owns('3119')&&!owns('3121')&&bought.length<5)
+        add('3119','Build toward Fimbulwinter for mana, health and AP from Lich Brain.')
+      if(mind&&(lich||adapt)&&(seraph||sword||owns('3121')))
+        add('4633','Riftmaker adds AP from the bonus health you gained through Mind to Matter.')
+      if(seraph||owns('3003'))add('2522','Turn your extra mana into a burst of spell damage')
+    }
+  }
+  if(healthCasters.includes(me)&&s.damage!=='AD'){
+    const health=has('Goliath')||has('Tank Engine')||owns('3084')||owns('4633')||
+      me==='Vladimir'||me==='Swain'||(me==='Chogath'&&!has('Back To Basics'))
+    if(health&&has('ADAPt')&&!openingBuild(bought))
+      add('2501','Bloodmail scales with your bonus health. ADAPt converts its AD to AP.')
+    if(health&&has('Lich Brain')&&!openingBuild(bought))
+      add('4633','Riftmaker and Lich Brain both reward the bonus health you stack.')
+  }
+  if(me==='MasterYi'&&has('Mystic Punch')&&has('Double Tap')&&!openingBuild(bought)&&!ap&&!tank)
+    add('6675','Navori adds crit for Double Tap and helps cycle Alpha Strike between attacks.')
+  if(me==='Vayne'&&has('Double Tap')&&has('Critical Rhythm')&&!ap&&!tank){
+    add('3153','Double Tap crits repeat Blade’s on-hit damage as Critical Rhythm speeds you up.')
   }
   if(me==='Seraphine'&&ap&&!tank&&!openingBuild(bought)&&!s.allies?.includes('Ashe')&&
     enemies.some(id=>['Irelia','Yasuo','Yone','Riven','Akali','Katarina','Rengar','Vi','XinZhao','Jax'].includes(id)))
@@ -1698,6 +1831,8 @@ const woundParts                      ={'3033':'3123','6609':'3123','3165':'3916
 const woundIds=new Set([...Object.keys(woundParts),...Object.values(woundParts)])
 const offerId=(id       )=>woundParts[id]||id
 const manaStarters=new Set(['6655','2503','3118','6657','3003','3040'])
+const tearForms                      ={'3003':'3040','3004':'3042','3119':'3121'}
+const tearItems=new Set([...Object.keys(tearForms),...Object.values(tearForms)])
 
                                                                            
 function rankAugments                         (results    ,priority         ,comparing        ,fitOnly        ){
@@ -1729,8 +1864,13 @@ function antiHealUpgrades(s      ){
 
 // Both the purchase picker and upgrade rows replace a component in its existing slot.
 function recordPurchase(s      ,id       ){
+  const stacking=s.bought.findIndex(item=>tearForms[item]===id)
+  if(stacking>=0&&!s.bought.includes(id)){
+    s.bought[stacking]=id
+    return
+  }
   if(conflict(id,s.bought)||s.me==='Cassiopeia'&&bootIds.includes(id))return
-  const slot=s.bought.indexOf(['3004','3042'].includes(id)?'3070':woundParts[id])
+  const slot=s.bought.indexOf(tearItems.has(id)?'3070':woundParts[id])
   if(slot>=0)s.bought[slot]=id
   else if(s.bought.length<6)s.bought.push(id)
 }
@@ -1761,7 +1901,8 @@ function patchIndex(extra                      ,rarityMap                      ,
     const allies=[...new Set(input.allies||[])].filter(id=>id!==input.me&&!enemies.includes(id)&&Object.hasOwn(roster,id)).slice(0,4)
     const allied=Object.fromEntries(allies.map(id=>[id,profile(id,input.allyItems?.[id])]))
     const route=damageRoute({...input,enemies},profiles,allied)
-    const s={...input,enemies,allies,damage:route.mode||input.damage}
+    const manaConversion=input.me==='Ryze'&&input.picks.includes('ADAPt')&&!input.picks.includes('Tickle Monster')
+    const s={...input,enemies,allies,damage:route.mode||input.damage||(manaConversion?'AP'         :undefined)}
     const team=teamAdvice(s,allied,profiles)
     const onHit=s.picks.includes('Tickle Monster')?onHitPlan(s,profiles):undefined
     const apKatarina=!onHit&&s.me==='Katarina'&&!isFrontline(s.me,s.bought,s.damage)&&(s.damage||buildDamage(s.me,s.bought))==='AP'
@@ -1796,7 +1937,10 @@ function patchIndex(extra                      ,rarityMap                      ,
       sheen==='3508'?'crit':sheen==='3078'||s.bought.some(id=>['3070','3004','3042'].includes(id))?'mana':'open'
     const corkiPaths=corki?[['3078','3004','3031'],['3508','3031','6676']].filter(path=>
       corki==='open'||path[0]===(corki==='crit'?'3508':'3078')):undefined
-    const skipBuildItem=(id       )=>!!sheen&&sheen!==id&&sheenItems.includes(id)||
+    const stacking=s.me==='Ryze'?s.bought.find(id=>tearForms[id]):undefined
+    const transform=stacking?{from:stacking,to:tearForms[stacking]}:undefined
+    const skipBuildItem=(id       )=>!!stacking&&tearItems.has(id)&&id!==stacking||
+      !!sheen&&sheen!==id&&sheenItems.includes(id)||
       !!corki&&(id==='3042'||(corki!=='mana'&&['3070','3004'].includes(id))||(corki==='mana'&&id==='3508'))
     const skipSourceItem=(id       ,first=true)=>skipBuildItem(id)||excludeMalignance(id)||skipGuiseItem(id)||team.covered.has(id)||(first&&holdStorm&&id==='4646')
     const shown=new Set        ()
@@ -1827,7 +1971,15 @@ function patchIndex(extra                      ,rarityMap                      ,
     const matchup                                                                                                           =[]
     if(s.bought.length<6&&!onHit){
       // Reserve at least two slots for alternatives from the champion's builds.
-      const specific=interactionItems(s,profiles).find(x=>!blocked(x.id))
+      const interactions=interactionItems(s,profiles)
+      // Once the Tear opener has evolved, an active conversion changes Ryze's
+      // core. Never move a speculative partner ahead of the ordinary build.
+      if(s.me==='Ryze'&&s.bought.includes('3040')&&s.picks.includes('Mind to Matter')&&
+         (manaConversion||s.picks.includes('Lich Brain'))){
+        const next=interactions.find(x=>!blocked(x.id)&&['3004','2501','3119','4633'].includes(x.id))
+        if(next)promote(next.id,next.reason,'Ryze Exodia')
+      }
+      const specific=interactions.find(x=>!blocked(x.id))
       const synergy=specific?[specific]:augmentItems(s).filter(x=>!blocked(x.id)).slice(0,1)
       const responses=counters(s.me,enemies,s.bought,s.damage,profiles,s.picks,skipBurn)
       const teamChoice=team.suggestions.find(x=>!blocked(x.id))
@@ -1918,7 +2070,8 @@ function patchIndex(extra                      ,rarityMap                      ,
     const bootOrder=(feed?.boots||[]).map(name=>ids.get(normalize(name))||'').filter(id=>bootIds.includes(id))
     const boots=bootChoices(s.me,enemies,s.bought,s.damage,profiles,s.picks,bootOrder)
     const upgrades=onHit?[]:antiHealUpgrades(s).filter(x=>!apKatarina||grantsAP(x.id))
-    return {entries,choices,situational,priority,boots,upgrades,corki,corkiPaths,apKatarina,skipGuiseItem,skipSourceItem,burst:burst.length>0,route,focused,onHit:!!onHit}
+    const autoMode=s.damage||(isFrontline(s.me,s.bought)?'Tank':buildDamage(s.me,s.bought))
+    return {entries,choices,situational,priority,boots,upgrades,transform,autoMode,corki,corkiPaths,apKatarina,skipGuiseItem,skipSourceItem,burst:burst.length>0,route,focused,onHit:!!onHit}
   }
   return {options,augment,itemId,profile}
 }
@@ -2664,7 +2817,7 @@ function teamBox(source            ){
     (allyOpen?((friends?'<div class="roster">'+state.allies.map(enemyMember).join('')+'</div><p class="edit-hint">Tap a teammate to add items.</p>':'')+
       (friends<4?field('allies','Add teammate'):'')):'')+'</div>'
   const roster=count?'<div class="roster">'+state.enemies.map(enemyMember).join('')+'</div><p class="edit-hint">Tap a portrait to add items or healing.</p>':''
-  const auto=(!state.damage&&source.route.mode)||(isFrontline(state.me,state.bought)?'Tank':buildDamage(state.me,state.bought))
+  const auto=source.autoMode
   const hint=source.route.reason?'<p class="edit-hint">'+esc(source.route.reason)+'</p>':''
   const damage=state.enemies.length||friends||source.route.flex||state.damage?'<div class="spread dmg"><h3>My build</h3><div class="tabs">'+['','AD','AP','Tank'].map(d=>btn('damage:'+d,d||'Auto ('+auto+')','','tab '+((state.damage||'')===d?'active':''))).join('')+'</div></div>'+hint:''
   return '<section class="teams panel '+(teamOpen?'open':'')+'"><div class="spread section-title"><h2>Enemy team</h2><span class="count">'+label+'</span></div>'+
@@ -2711,7 +2864,10 @@ function itemView(source            ,feed                   ){
   const n=state.bought.length
   const unfinished=state.bought.some(id=>components.includes(id))
   const title=n<6?ordinals[n]+' item':source.upgrades.length?'Finish anti-heal':unfinished?'Item slots full':'Build complete'
-  const heading='<div class="spread heading"><h1 aria-live="polite">'+title+'</h1>'+(n===6?'':textBtn('bought',icon('plus')+' Add purchase'))+'</div>'
+  const transform=source.transform
+  const heading='<div class="spread heading"><h1 aria-live="polite">'+title+'</h1>'+(n===6?'':textBtn('bought',icon('plus')+' Add purchase'))+'</div>'+
+    (transform?'<div class="edit-hint tear-progress">'+esc(items[transform.from])+' fully stacked? '+
+      textBtn('buy:'+transform.to,'Mark as '+esc(items[transform.to]))+'</div>':'')
   if(source.upgrades.length){
     const part=source.upgrades[0].part
     const reasons                      ={'3033':'Armor penetration and crit','6609':'Health and ability haste','3165':'Ability power and health','3075':'Armor against basic attacks'}
