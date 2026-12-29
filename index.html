@@ -431,7 +431,8 @@ const items                      ={
 
 const components=['1038','3070','3076','3077','3134','3123','3916','3140','2420','4003']
 const bootIds=['3006','3008','3009','3020','3047','3111','3158']
-const exclusive=[bootIds.join(' '),'3036 3033 6694 3071 3302','3135 3137 3302 8010','3156 3053 6673','3078 3100 6662 2510','3042 3004','3003 3040','3119 3121','2526 2530','3074 3748 6631 6698','3165 3033 6609 3075','6655 2503','3031 3124']
+const sheenItems=['3078','3508','3100','6662','2510']
+const exclusive=[bootIds.join(' '),'3036 3033 6694 3071 3302','3135 3137 3302 8010','3156 3053 6673',sheenItems.join(' '),'3042 3004','3003 3040','3119 3121','2526 2530','3074 3748 6631 6698','3165 3033 6609 3075','6655 2503','3031 3124']
 
 ;
 
@@ -1441,6 +1442,7 @@ function priorityAugments(me       ,enemies         ,bought         =[],picks   
                                       
 
 
+
 // Notes are keyed by the exact names in the patch feed. Never create a new offer
 // or write a grade here. Review with the Mayhem balance and bugfix notes each patch.
 const kitNotes                                     ={
@@ -1576,7 +1578,7 @@ function championInteractions(s      ,foes              ){
     if(has('Ethereal Weapon'))focus('Mystic Punch','Q now applies on-hits and can refund its own cooldown.')
     if(has('Mystic Punch'))focus('Ethereal Weapon','Q can now trigger Mystic Punch across multiple enemies.')
   }
-  if(me==='Kaisa'&&ap&&!tank&&!bought.some(id=>['3100','3078','6662'].includes(id)))
+  if(me==='Kaisa'&&ap&&!tank&&!bought.some(id=>id!=='2510'&&sheenItems.includes(id)))
     notes['Ethereal Weapon']='Evolved W can stack extra Plasma with Dusk and Dawn.'
   if(me==='Cassiopeia'&&ap){
     const poison=allies?.find(id=>['Teemo','Singed','Twitch'].includes(id))
@@ -1694,7 +1696,7 @@ function antiHealUpgrades(s      ){
 // Both the purchase picker and upgrade rows replace a component in its existing slot.
 function recordPurchase(s      ,id       ){
   if(conflict(id,s.bought)||s.me==='Cassiopeia'&&bootIds.includes(id))return
-  const slot=s.bought.indexOf(woundParts[id])
+  const slot=s.bought.indexOf(['3004','3042'].includes(id)?'3070':woundParts[id])
   if(slot>=0)s.bought[slot]=id
   else if(s.bought.length<6)s.bought.push(id)
 }
@@ -1754,7 +1756,15 @@ function patchIndex(extra                      ,rarityMap                      ,
     const skipGuiseItem=(id       )=>(id==='6653'&&skipBurn)||(id==='4633'&&skipRift)
     const holdStorm=deferStormsurge(s.me,s.bought,s.picks)
     const excludeMalignance=(id       )=>s.me==='Rumble'&&id==='3118'
-    const skipSourceItem=(id       ,first=true)=>excludeMalignance(id)||skipGuiseItem(id)||team.covered.has(id)||(first&&holdStorm&&id==='4646')
+    const sheen=s.bought.find(id=>sheenItems.includes(id))
+    // Infer the line from inventory so undo, reload and manual purchases all agree.
+    const corki=s.me!=='Corki'||onHit||(sheen&&!['3078','3508'].includes(sheen))?undefined:
+      sheen==='3508'?'crit':sheen==='3078'||s.bought.some(id=>['3070','3004','3042'].includes(id))?'mana':'open'
+    const corkiPaths=corki?[['3078','3004','3031'],['3508','3031','6676']].filter(path=>
+      corki==='open'||path[0]===(corki==='crit'?'3508':'3078')):undefined
+    const skipBuildItem=(id       )=>!!sheen&&sheen!==id&&sheenItems.includes(id)||
+      !!corki&&(id==='3042'||(corki!=='mana'&&['3070','3004'].includes(id))||(corki==='mana'&&id==='3508'))
+    const skipSourceItem=(id       ,first=true)=>skipBuildItem(id)||excludeMalignance(id)||skipGuiseItem(id)||team.covered.has(id)||(first&&holdStorm&&id==='4646')
     const shown=new Set        ()
     const blocked=(id       )=>skipSourceItem(id)||(onHit&&!onHit.has(id))||(focused&&!pathFits(id,route.mode ))||
       (apKatarina&&!grantsAP(id))||bootIds.includes(id)||shown.has(id)||conflict(id,s.bought)||(ownsWounds&&woundIds.has(id))
@@ -1805,7 +1815,8 @@ function patchIndex(extra                      ,rarityMap                      ,
     // Katarina's saved core paths are all on-hit. Use actual AP alternatives
     // from her item pool, without presenting them as recorded core builds.
     const hitNames=onHit?[...onHit.keys()].map(id=>catalogItems[id]):undefined
-    const groups=hitNames?hitNames.map(name=>[name]):burst.length?[...burst,'3157','3135','3100'].map(id=>[catalogItems[id]]):
+    const corkiCore=corkiPaths&&corki!=='open'?[...new Set([...corkiPaths[0],'6676','3036','3094','6673','3032'])]:undefined
+    const groups=hitNames?hitNames.map(name=>[name]):corkiCore?corkiCore.map(id=>[catalogItems[id]]):burst.length?[...burst,'3157','3135','3100'].map(id=>[catalogItems[id]]):
       apKatarina?katAPOptions():focused&&feed?focusedOptions(feed):singles?feed.other.map(name=>[name]):feed?.paths||[]
     function focusedOptions(row         ){
       const fits=(name       )=>pathFits(itemId(name),route.mode )&&!components.includes(itemId(name))
@@ -1838,14 +1849,14 @@ function patchIndex(extra                      ,rarityMap                      ,
       const names=source.map((name,i)=>woundIds.has(ids[i])?catalogItems[ids[i]]:name)
       return {names,ids,slot:0}
     })
-    const core=opChoices(paths,s.bought,id=>blocked(id)||(id==='3102'&&enemies.length>0)||
+    const core=opChoices(paths,s.bought,id=>blocked(id)||(corki==='open'&&!corkiPaths .some(path=>path[0]===id))||(id==='3102'&&enemies.length>0)||
       (id==='6333'&&!canBuildDance(s.me,s.bought,s.damage))).map(c=>({...c,kind:'core'         ,
       reason:woundIds.has(c.id)?'Anti-heal component':singles?'Item #'+(c.index+1):'Build #'+(c.index+1)+' · Core item '+c.position}))
     const rushRylai=(s.me==='Brand'||s.me==='AurelionSol')&&openingBuild(s.bought)&&(!s.damage||s.damage==='AP')
     const manaFirst=!onHit&&prefersManaStart(s)
     if(rushRylai)core.sort((a,b)=>Number(b.id==='3116')-Number(a.id==='3116'))
     else if(manaFirst)core.sort((a,b)=>Number(manaStarters.has(b.id))-Number(manaStarters.has(a.id)))
-    if(!openingBuild(s.bought)&&matchup[0]?.augment&&matchup[0].id==='3031'&&['Lucian','Corki'].includes(s.me))
+    if(!openingBuild(s.bought)&&matchup[0]?.augment&&matchup[0].id==='3031'&&s.me==='Lucian')
       core.sort((a,b)=>Number(b.id==='3031')-Number(a.id==='3031'))
     // Reserve room for the two strongest counters, then display all core picks first.
     // Items shared by both lists keep their core position and matchup explanation.
@@ -1873,7 +1884,7 @@ function patchIndex(extra                      ,rarityMap                      ,
     const bootOrder=(feed?.boots||[]).map(name=>ids.get(normalize(name))||'').filter(id=>bootIds.includes(id))
     const boots=bootChoices(s.me,enemies,s.bought,s.damage,profiles,s.picks,bootOrder)
     const upgrades=onHit?[]:antiHealUpgrades(s).filter(x=>!apKatarina||grantsAP(x.id))
-    return {entries,choices,situational,priority,boots,upgrades,apKatarina,skipGuiseItem,skipSourceItem,burst:burst.length>0,route,focused,onHit:!!onHit}
+    return {entries,choices,situational,priority,boots,upgrades,corki,corkiPaths,apKatarina,skipGuiseItem,skipSourceItem,burst:burst.length>0,route,focused,onHit:!!onHit}
   }
   return {options,augment,itemId,profile}
 }
@@ -1905,8 +1916,8 @@ Object.assign(items,dataset.extraItems)
 const patch=patchIndex(dataset.extraItems,dataset.rarityMap,collection.champions)
 let editingEnemy=''
 function loadFeed(id       )                   {return collection?.champions[id]}
-function sourceBuilds(feed         ,skip                                   ){
-  const groups=feed.paths.length?feed.paths:feed.other.map(n=>[n])
+function sourceBuilds(feed         ,skip                                   ,custom            ){
+  const groups=custom?custom.map(path=>path.map(id=>items[id])):feed.paths.length?feed.paths:feed.other.map(n=>[n])
   const rows=groups.map((names,i)=>{
     // Four-item rows start with a component, followed by three completed items.
     const first=Math.max(0,names.length-3)
@@ -1914,7 +1925,7 @@ function sourceBuilds(feed         ,skip                                   ){
     return '<li value='+ (i+1) +'>'+names.map(esc).join(' → ')+'</li>'
   }).join('')
   if(!rows)return ''
-  return '<details><summary>'+(feed.paths.length?'Core builds':'Item list')+'</summary><ol>'+rows+'</ol></details>'
+  return '<details><summary>'+(custom||feed.paths.length?'Core builds':'Item list')+'</summary><ol>'+rows+'</ol></details>'
 }
 function situationalItems(options                          ){
   if(!options.length||state.bought.length>=6)return ''
@@ -2167,16 +2178,19 @@ function itemView(source            ,feed                   ){
   const list=source.choices.map((choice,i)=>{
     const {id,kind,reason}=choice
     const label=choice.augment?'Augment':choice.team?'Team':state.enemies.length?'Matchup':'Build'
-    const coreLabel=choice.kind!=='core'?'':source.burst?'Burst build':source.apKatarina?'AP build':source.focused?source.route.mode+' build':feed?.paths.length?'Core build '+(choice.index+1):'Item list · #'+(choice.index+1)
+    const path=source.corkiPaths?.find(line=>line[0]===id)
+    const pathNote=path&&!state.bought.some(x=>x===path[1]||id==='3078'&&x==='3042')?
+      '<b>'+(id==='3078'?'Mana build':'Full crit')+'</b> · Then '+esc(items[path[1]]):''
+    const coreLabel=choice.kind!=='core'?'':source.corki==='mana'?'Trinity build':source.corki==='crit'?'Full crit':source.burst?'Burst build':source.apKatarina?'AP build':source.focused?source.route.mode+' build':feed?.paths.length?'Core build '+(choice.index+1):'Item list · #'+(choice.index+1)
     const detail=choice.opener||choice.counterRank||reason==='Anti-heal component'?esc(reason):coreLabel
-    const note=source.onHit?'<b>Tickle Monster</b> · '+esc(reason):choice.kind==='priority'?'<b>'+esc(choice.source)+'</b> · '+esc(reason):
+    const note=pathNote?pathNote:source.onHit?'<b>Tickle Monster</b> · '+esc(reason):choice.kind==='priority'?'<b>'+esc(choice.source)+'</b> · '+esc(reason):
       i===0&&kind==='core'?'<b>Recommended</b> · '+detail:
       choice.counterRank?'<b>'+(kind==='core'&&!choice.team?coreLabel:label)+'</b> · '+detail:detail
     return btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small>'+note+'</small></span>'+icon('plus'),'','itemrow '+(i===0?'first ':'')+kind+(choice.counterRank?' counter-'+choice.counterRank:''))
   }).join('')
   const boots=bootView(source.boots)
   const rows=n<6?list||'<p class="notice">No more matching core items.</p>':'<p class="notice">Select a filled item slot to change your build.</p>'
-  return heading+rows+boots+situationalItems(source.situational)+(feed&&!source.apKatarina&&!source.burst&&!source.focused&&!source.onHit?sourceBuilds(feed,source.skipSourceItem):'')
+  return heading+rows+boots+situationalItems(source.situational)+(feed&&!source.apKatarina&&!source.burst&&!source.focused&&!source.onHit?sourceBuilds(feed,source.skipSourceItem,source.corkiPaths):'')
 }
 
 function dashboard(){
