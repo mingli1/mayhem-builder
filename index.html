@@ -901,6 +901,8 @@ function augmentItems(s      ){
   const out                                            =[]
   const add=(id       ,reason       )=>out.push({id,reason,augment:true})
   for(const pick of [...picks].reverse()){
+    if(me==='Hecarim'&&(pick==='Mystic Punch'||pick==='Ethereal Weapon'))continue
+    if(me==='Singed'&&pick==='Ethereal Weapon')continue
     if(['Overflow','Mind to Matter'].includes(pick)&&!muManaless.has(me)&&
        !bought.some(id=>['3003','3040','3004','3042','3119','3121'].includes(id))){
       add(tank?'3119':ap?'3003':'3004','Stack mana for '+pick)
@@ -1201,6 +1203,9 @@ function counters(me       ,enemies         ,bought         ,damage           ,p
       if(!manaless||autos.length>=3)add('3110','Reduce nearby attack speed vs '+muLabel(autos,'attackers')+(manaless?' · Mana unused':''))
     }
   }
+  const suppressor=enemies.find(id=>['Malzahar','Warwick','Skarner'].includes(id))
+  if(suppressor&&carry&&physical&&!tank&&completed&&!bought.includes('3140')&&!picks.includes('Ultimate Unstoppable'))
+    add('3139','Cleanse '+muName(suppressor)+' R suppression with Quicksilver')
   // Keep a penetration choice among the first two even when tanks also heal or shield.
   if(physical&&damage!=='Tank'&&shields.length>=2)add('6695','Cut shields from '+(shields.length===2?shields.map(muName).join(' and '):muLabel(shields,'enemies')))
   if(canBurn&&stackedFront&&healthTargets.length)burn()
@@ -1433,6 +1438,217 @@ function priorityAugments(me       ,enemies         ,bought         =[],picks   
 }
 
 ;
+                                      
+
+
+// Notes are keyed by the exact names in the patch feed. Never create a new offer
+// or write a grade here. Review with the Mayhem balance and bugfix notes each patch.
+const kitNotes                                     ={
+  Lucian:{
+    Vulnerability:'The Culling counts as damage over time, so its shots can crit.',
+    'Jeweled Bracelet':'Crit chance adds shots to R and now those shots can crit.',
+  },
+  Corki:{
+    'Jeweled Bracelet':'The Big One can crit. Save a big rocket for their backline.',
+    Vulnerability:'Your E ticks and W trail can crit.',
+  },
+  Smolder:{Vulnerability:'Once Q unlocks its burn, the burn can crit too.'},
+  MissFortune:{Vulnerability:'Each tick of Make It Rain can crit.'},
+  Draven:{'Jeweled Bracelet':'Both passes of your R can crit.'},
+  Caitlyn:{'Jeweled Bracelet':'Your R already scales with crit chance. Now it can crit too.'},
+  Graves:{'Jeweled Bracelet':'Your R can crit across the whole blast cone.'},
+  Akshan:{'Jeweled Bracelet':'Each shot of Comeuppance can crit.'},
+  Zilean:{Archmage:'Q and W can refund each other for more double-bomb stuns.'},
+  Ryze:{
+    Overflow:'Mana boosts both your spell ratios and Overflow damage.',
+    'Mind to Matter':'Your passive grows your mana pool, which now grants health.',
+    'Back To Basics':'Trade Realm Warp for faster, harder-hitting Q resets.'
+  },
+  Taliyah:{'Back To Basics':'Trade your wall for more Q volleys and E minefields.'},
+  TahmKench:{
+    Goliath:'Extra size extends Tongue Lash range immediately.',
+    'Tank Engine':'Takedowns grow your size and extend Q range.',
+  },
+  Rammus:{'Armored Impact':'Turn on W before attacking to use its extra armor.'},
+  Urgot:{'Tap Dancer':'W fires rapidly, stacking speed as you circle for shotgun hits.',
+    'Heavy Hitter':'W repeatedly applies health-based on-hit damage.'},
+  MasterYi:{'Mystic Punch':'Alpha Strike applies on-hits, helping refund its own cooldown.'},
+  Yasuo:{'Mystic Punch':'Q applies on-hits to the first target and helps refund cooldowns.'},
+  Yone:{'Mystic Punch':'Q applies on-hits to the first target and helps refund cooldowns.'},
+  Hecarim:{'Ethereal Weapon':'Q can apply on-hits across the melee pile. Look for Mystic Punch.',
+    'Mystic Punch':'Weave attacks between Q casts. Ethereal Weapon lets Q help too.'},
+  Ekko:{'Ethereal Weapon':'Q applies extra passive stacks for a faster three-hit burst.'},
+  Kaisa:{'Ethereal Weapon':'Your spells add Plasma stacks from range.',
+    'BEES!!!':'Hive hits help finish the Plasma stacks from W.'},
+  Aurora:{'Ethereal Weapon':'Q and E stack your three-hit passive faster.'},
+  Katarina:{'Ethereal Weapon':'Spread your on-hit effects with Q and dagger pickups.'},
+  Fizz:{Dashing:'More E casts to dodge burst or dive again.'},
+  Pyke:{Dashing:'Shorten the wait between Phantom Undertow dashes.'},
+  Riven:{Dashing:'Extra haste on both your Q dashes and E shield.'},
+  Ambessa:{Earthwake:'Your passive dashes leave blasts. Dash across their escape path.'},
+  Anivia:{"Terrain'd":'Place W across a choke to damage anyone trapped beside it.'},
+  Trundle:{"Terrain'd":'Pillar slows enemies inside its own damage zone.'},
+  JarvanIV:{"Terrain'd":'Cataclysm traps enemies beside damaging terrain.'},
+  Brand:{Tripleshot:'R can bounce back to the same target. Cast into a cluster.'},
+  Udyr:{'Fey Magic':'Awakened abilities can polymorph. Use awakened R in a crowd.'},
+  Singed:{'Slap Around':'Ground enemies with W to stack adaptive force before you fling.'},
+  AurelionSol:{"Don't Change the Channel":'Holding Q keeps building a shield, even while flying.'},
+  Fiddlesticks:{"Don't Change the Channel":'Bountiful Harvest builds a shield as you drain.'},
+  Nunu:{"Don't Change the Channel":'Gain extra shielding as you charge Absolute Zero.'}
+}
+const pets                      ={
+  Zyra:'your plants',Heimerdinger:'your turrets',Annie:'Tibbers',Yorick:'Mist Walkers',
+  Shaco:'boxes and your clone',Naafiri:'packmates',Malzahar:'Voidlings',Ivern:'Daisy'
+}
+const stacks                      ={
+  Veigar:'Gain more permanent AP from spell hits.',
+  Smolder:'Reach the Q burn threshold sooner.',
+  AurelionSol:'Extra Stardust expands E and upgrades R sooner.',
+  Nasus:'Get more permanent Q damage per last hit.',
+  Senna:'Soul stacks unlock attack range sooner.'
+}
+const spins                      ={
+  Kayn:'Q',Garen:'E',Hecarim:'Q',Lillia:'Q',Darius:'Q',Renekton:'Q',
+  Katarina:'Death Lotus',Samira:'Inferno Trigger',Draven:'Spinning Axe'
+}
+const snipes                      ={
+  Jayce:'accelerated Q',Nidalee:'spear',Varus:'charged Q',Velkoz:'split Q',Ziggs:'bouncing Q',
+  Lux:'E',Xerath:'charged Q',TwistedFate:'Wild Cards',Zilean:'bomb',Syndra:'E stun',
+  Morgana:'W pool',MissFortune:'E slow',Seraphine:'E',Kaisa:'W'
+}
+const heals                      ={
+  Sona:'W shields several allies and charges butterflies quickly.',
+  Yuumi:'Repeated E shields charge butterflies for your next Q.',
+  Karma:'Mantra E can charge butterflies across your whole team.',
+  Milio:'W heals multiple allies to charge butterflies.',
+  Nami:'Bounce W through allies to charge butterflies and enemies to fire them.',
+  Ivern:'Shield your frontline, then tag enemies to release butterflies.',
+  Seraphine:'A teamwide W charges butterflies for your next poke.',
+  Soraka:'W charges butterflies. Land Q to send them back.'
+}
+const sustained                      ={
+  AurelionSol:'Q breath',Cassiopeia:'repeated E casts',Lillia:'passive burn',Ryze:'Q resets',
+  Gwen:'Q snips',Fiddlesticks:'W drain',Rumble:'flames',Singed:'poison trail'
+}
+const slowMages=['Brand','AurelionSol','Malzahar','Zyra','Singed','Lillia','Swain','Mordekaiser']
+const critCasters=['Lucian','Corki','Akshan','Draven','Graves','Caitlyn','Smolder','MissFortune','Jhin']
+const projectileBlocks                      ={Yasuo:'Wind Wall',Samira:'Samira W',Braum:'Braum E',Mel:'Mel W'}
+const interrupts                      ={Blitzcrank:'Blitzcrank E',Alistar:'Alistar Q',Soraka:'Soraka E',
+  Lulu:'Lulu W',Malzahar:'Malzahar R',Leona:'Leona Q',Nautilus:'Nautilus R',Thresh:'Thresh E',
+  Rammus:'Rammus E',Veigar:'Veigar E',Janna:'Janna Q',Malphite:'Malphite R',Syndra:'Syndra E'}
+const channelUlts=['Katarina','Samira','MissFortune','Nunu','Velkoz','Malzahar']
+const needsUlt=['Jeweled Bracelet','Ultimate Recursion','Ultimate Revolution','Ultimate Awakening',
+  'Ultimate Unstoppable',"Can't Touch This",'Final Form','Fey Magic',"It's Killing Time",'Arcane Axiom']
+
+// A mixed set of common builds can include Heartsteel even when the most
+// likely build is AP. Require stronger evidence for a cross-class purchase.
+function poisonTarget(s      ,foes              ){
+  return s.me==='Singed'&&!s.damage&&s.enemies.some(id=>foes[id]?.kind==='Tank'||
+    (foes[id]?.stackingHP&&s.enemyItems?.[id]?.length))
+}
+
+function championInteractions(s      ,foes              ){
+  const {me,picks,bought,enemies,allies}=s
+  const has=(name       )=>picks.includes(name)
+  const owns=(id       )=>bought.includes(id)
+  const ap=(s.damage||buildDamage(me,bought))==='AP'
+  const tank=isFrontline(me,bought,s.damage)
+  const ult=!has('Back To Basics')
+  const notes                      ={...kitNotes[me]}
+  const first         =[]
+  const warnings                      ={}
+  const focus=(name       ,why       )=>{notes[name]=why;first.push(name)}
+  const blocker=enemies.find(id=>projectileBlocks[id])
+  const stop=enemies.find(id=>interrupts[id])
+  if(!ult){
+    for(const name of needsUlt)warnings[name]='Back To Basics locks your R.'
+    if(me==='Lucian')delete notes.Vulnerability
+    if(me==='JarvanIV')delete notes["Terrain'd"]
+    if(me==='Udyr')delete notes['Fey Magic']
+  }
+  if(ult&&(me==='Lucian'||me==='Corki')){
+    const name=me==='Lucian'?'Vulnerability':'Jeweled Bracelet'
+    const why=blocker?(me==='Lucian'?'The Culling can crit. ':'Big rockets can crit. ')+'Wait out '+projectileBlocks[blocker]+'.':notes[name]
+    focus(name,why)
+  }
+  if(ult&&channelUlts.includes(me)&&stop)focus('Ultimate Unstoppable','Protect your R channel from '+interrupts[stop]+'.')
+  if(me==='Hecarim'){
+    if(has('Ethereal Weapon'))focus('Mystic Punch','Q now applies on-hits and can refund its own cooldown.')
+    if(has('Mystic Punch'))focus('Ethereal Weapon','Q can now trigger Mystic Punch across multiple enemies.')
+  }
+  if(me==='Kaisa'&&ap&&!tank&&!bought.some(id=>['3100','3078','6662'].includes(id)))
+    notes['Ethereal Weapon']='Evolved W can stack extra Plasma with Dusk and Dawn.'
+  if(me==='Cassiopeia'&&ap){
+    const poison=allies?.find(id=>['Teemo','Singed','Twitch'].includes(id))
+    if(poison)focus('Warlock Juicebox',poison+' can poison targets for your E. Chain it for extra healing.')
+  }
+  if(me==='Ryze'&&has('Overflow'))focus('Mind to Matter','Get health from the mana you stack for Overflow.')
+  if(me==='TahmKench'&&has('Tank Engine'))focus('Goliath','Stack size with Tank Engine for even longer Q range.')
+  if(me==='TahmKench'&&has('Goliath'))focus('Tank Engine','Keep extending Q range after Goliath with takedowns.')
+  if(me==='Malphite'&&tank)notes['Armored Impact']='Your W grants extra armor while Granite Shield holds.'
+  if(me==='Rammus'&&enemies.some(id=>foes[id]?.autos))first.push('Armored Impact')
+  if(pets[me]&&(ult||!['Annie','Ivern'].includes(me)))notes.Minionmancer='More health and damage for '+(me==='Shaco'&&!ult?'boxes':pets[me])+'.'
+  if(stacks[me]&&picks.length<3)notes['Stackosaurus Rex']=stacks[me]
+  if(spins[me]&&(ult||!['Katarina','Samira'].includes(me)))notes['Spin To Win']='More damage and haste on '+spins[me]+'.'
+  if(snipes[me])notes['Skilled Sniper']='Hit from 600+ range to shorten your '+snipes[me]+' cooldown.'
+  if(me==='Seraphine'&&allies?.includes('Ashe'))focus('Skilled Sniper','Follow Ashe slows with long-range E roots to refund E.')
+  if(heals[me])notes['Enchanting Butterflies']=heals[me]
+  if(ap&&sustained[me]&&!notes['Warlock Juicebox'])notes['Warlock Juicebox']='Keep healing through fights with '+sustained[me]+'.'
+  if(ap&&['Gwen','Kayle','Ekko','Fizz','Kaisa'].includes(me))notes.Marksmage='Your AP adds physical damage to basic attacks.'
+  if(ap&&slowMages.includes(me)&&owns('3116'))focus('Ice Cold',"Repeated spell hits refresh the stronger Rylai's slow.")
+  if(me==='AurelionSol'&&!owns('3116'))notes['Ice Cold']="Pair Rylai's with E to keep enemies inside the pull."
+  if(owns('3084')&&owns('2502'))notes['Apex Inventor']='Stack Heartsteel and drain with Unending Despair more often.'
+  if(poisonTarget(s,foes))notes['Ethereal Weapon']='Poison can apply Blade of the Ruined King to high-HP targets.'
+  if(has('Tickle Monster'))delete notes['Jeweled Bracelet']
+  return {notes,first,warnings}
+}
+
+// These enter the existing alternatives pool. Explicit item upgrades, locked
+// routes, core openers and mutually exclusive item groups still take precedence.
+function interactionItems(s      ,foes              ){
+  const {me,picks,bought,enemies}=s
+  const has=(name       )=>picks.includes(name)
+  const owns=(id       )=>bought.includes(id)
+  const result                                            =[]
+  const add=(id       ,reason       ,augment=true)=>result.push({id,reason,augment})
+  const ap=(s.damage||buildDamage(me,bought))==='AP'
+  const tank=isFrontline(me,bought,s.damage)
+  const hp=enemies.find(id=>foes[id]?.stackingHP||foes[id]?.kind==='Tank')
+  if(has('Tickle Monster'))return result
+  if(me==='Hecarim'&&!ap&&!tank&&has('Ethereal Weapon')&&has('Mystic Punch'))
+    add('3161','Add haste for Q between Mystic Punch refunds')
+  if(has('Ethereal Weapon')){
+    if(ap&&!tank&&['Kaisa','Ekko'].includes(me)){
+      add('2510',me==='Kaisa'?'Evolved W can trigger extra Plasma with Ethereal Weapon':'Repeat on-hits to burst with your passive')
+    }
+    if(poisonTarget(s,foes))add('3153','Ethereal Weapon lets poison deal current-health damage')
+  }
+  if(!ap&&!tank&&critCasters.includes(me)&&!owns('3124')){
+    const ult=!has('Back To Basics')
+    if(ult&&has('Jeweled Bracelet'))add('3031','Increase the damage of your Jeweled Bracelet crits')
+    else if(has('Vulnerability')&&['Lucian','Corki','Smolder','MissFortune'].includes(me)&&(ult||me!=='Lucian'))
+      add('3031','Increase crit damage from Vulnerability')
+    else if(has('Jeweled Gauntlet'))add('3031','Increase your spell crit damage')
+  }
+  if(has('Ice Cold')&&slowMages.includes(me)&&ap&&!tank)
+    add('3116','Keep reapplying the stronger Ice Cold slow')
+  if(has('Apex Inventor')){
+    if(tank&&!has('Armored Impact')&&(owns('3084')||hp))add('2502','Apex Inventor lets you drain nearby enemies more often')
+    if(!ap&&!tank&&['Aatrox','Riven','Ambessa','Vi','JarvanIV','XinZhao','Renekton','Hecarim'].includes(me))
+      add('6610','Apex Inventor shortens the heal cooldown per target')
+  }
+  if(me==='Ryze'&&ap&&!tank&&(has('Overflow')||has('Mind to Matter'))){
+    if(owns('3040')||owns('3003'))add('2522','Turn your extra mana into a burst of spell damage')
+    else add('3040','Stack mana for stronger spells and a larger shield')
+  }
+  if(me==='Seraphine'&&ap&&!tank&&!openingBuild(bought)&&!s.allies?.includes('Ashe')&&
+    enemies.some(id=>['Irelia','Yasuo','Yone','Riven','Akali','Katarina','Rengar','Vi','XinZhao','Jax'].includes(id)))
+    add('3116','A single E can root divers before your echo',false)
+  return result
+}
+
+;
+
 
 
 
@@ -1515,7 +1731,10 @@ function patchIndex(extra                      ,rarityMap                      ,
     const apKatarina=!onHit&&s.me==='Katarina'&&!isFrontline(s.me,s.bought,s.damage)&&(s.damage||buildDamage(s.me,s.bought))==='AP'
     const focused=route.mode==='AD'||route.mode==='AP'
     const fit=routeAugments(s,route.mode)
-    const hints={...fit,...augmentHints(s.me,enemies,s.bought,s.picks,s.damage,profiles),...team.hints}
+    const kit=championInteractions(s,profiles)
+    const hints                      ={...kit.notes,...fit,...augmentHints(s.me,enemies,s.bought,s.picks,s.damage,profiles),...team.hints}
+    for(const name of kit.first)hints[name]=kit.notes[name]
+    for(const name of Object.keys(kit.warnings))delete hints[name]
     const tierFor=feed?(name       )=>feed.tiers[feed.aug.indexOf(name)]:undefined
     const priority=priorityAugments(s.me,enemies,s.bought,s.picks,s.damage,profiles,tierFor)
     const pathPicks=Object.keys(fit).filter(n=>!s.picks.includes(n)&&!priority.includes(n)&&['S','A','B'].includes(tierFor?.(n)||''))
@@ -1523,7 +1742,11 @@ function patchIndex(extra                      ,rarityMap                      ,
     const teamPicks=Object.keys(team.hints).filter(n=>!s.picks.includes(n)&&!priority.includes(n)&&['S','A','B'].includes(tierFor?.(n)||''))
       .sort((a,b)=>feed .aug.indexOf(a)-feed .aug.indexOf(b))
     priority.splice(2,0,...teamPicks.slice(0,2))
+    // Specific ties within S only. Keep the original grade and rank number.
+    if(s.picks.length<maxPicks)priority.unshift(...kit.first.filter(name=>
+      tierFor?.(name)==='S'&&!s.picks.includes(name)&&!priority.includes(name)&&hints[name]))
     const entries=(feed?.aug||[]).map((name,i)=>({...augment(name),tier:feed?.tiers[i]??'–',position:i+1                    ,
+      warning:kit.warnings[name],
       reason:Object.hasOwn(hints,name)?hints[name]:''}))
     const ownsWounds=s.bought.some(id=>woundIds.has(id))
     const skipBurn=avoidLiandry(s.me,s.bought,(feed?.paths||[]).map(path=>path.slice(-3).map(itemId)))
@@ -1551,14 +1774,17 @@ function patchIndex(extra                      ,rarityMap                      ,
     }
     if(destiny.length)promote(destiny[0].id,destiny[0].reason,'Weapon of Destiny')
     for(const pick of onHit?[]:[...s.picks].reverse()){
-      const id=upgradedItem(pick,s.me,s.bought,s.damage,enemies,profiles)
+      const plasma=pick==='Upgrade Sheen'&&s.me==='Kaisa'&&s.picks.includes('Ethereal Weapon')&&
+        (s.damage||buildDamage(s.me,s.bought))==='AP'&&!isFrontline(s.me,s.bought,s.damage)
+      const id=plasma?'2510':upgradedItem(pick,s.me,s.bought,s.damage,enemies,profiles)
       if(id)promote(id,pick,'Augment')
     }
     if(destiny.length>1)promote(destiny[1].id,destiny[1].reason,'Weapon of Destiny')
     const matchup                                                                                                           =[]
     if(s.bought.length<6&&!onHit){
       // Reserve at least two slots for alternatives from the champion's builds.
-      const synergy=augmentItems(s).filter(x=>!blocked(x.id)).slice(0,1)
+      const specific=interactionItems(s,profiles).find(x=>!blocked(x.id))
+      const synergy=specific?[specific]:augmentItems(s).filter(x=>!blocked(x.id)).slice(0,1)
       const responses=counters(s.me,enemies,s.bought,s.damage,profiles,s.picks,skipBurn)
       const teamChoice=team.suggestions.find(x=>!blocked(x.id))
       const candidates=[...synergy,...responses]
@@ -1619,6 +1845,8 @@ function patchIndex(extra                      ,rarityMap                      ,
     const manaFirst=!onHit&&prefersManaStart(s)
     if(rushRylai)core.sort((a,b)=>Number(b.id==='3116')-Number(a.id==='3116'))
     else if(manaFirst)core.sort((a,b)=>Number(manaStarters.has(b.id))-Number(manaStarters.has(a.id)))
+    if(!openingBuild(s.bought)&&matchup[0]?.augment&&matchup[0].id==='3031'&&['Lucian','Corki'].includes(s.me))
+      core.sort((a,b)=>Number(b.id==='3031')-Number(a.id==='3031'))
     // Reserve room for the two strongest counters, then display all core picks first.
     // Items shared by both lists keep their core position and matchup explanation.
     const alternatives=matchup.filter(m=>!core.some(c=>c.id===m.id))
@@ -1672,6 +1900,7 @@ const el=(q       )=>document.querySelector(q)
 const app=el('#app'), modal=el('dialog')                     
 const esc=(s       )=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const collection=dataset.patchData
+const pairingCount=(collection.count*(collection.count-1)).toLocaleString('en-US')
 Object.assign(items,dataset.extraItems)
 const patch=patchIndex(dataset.extraItems,dataset.rarityMap,collection.champions)
 let editingEnemy=''
@@ -1810,8 +2039,8 @@ function enemySetup(){
     (allySetup?btn('switch-team',icon('back')+'Enemy team · '+state.enemies.length+' / 5','','change-me'):
       btn('change-me',icon('back')+portrait(state.me)+esc(champion(state.me) .name),'Change champion','change-me'))+
     '<h1>'+(allySetup?'Who’s on your team?':'Who’s on the enemy team?')+'</h1>'+
-    '<p class="setup-note">'+(allySetup?(n?n+' of 4 teammates added.':'We checked <strong>29,756 teammate pairings</strong>.<span>Add up to 4 allies to find items and augments that work well together.</span>') :n?'Add more enemies or continue with '+n+' of 5.':
-      'We checked recommendations across <strong>29,756 champion matchups</strong>.<span>Skipping makes item and augment picks less accurate.</span>')+'</p>'+
+    '<p class="setup-note">'+(allySetup?(n?n+' of 4 teammates added.':'We checked <strong>'+pairingCount+' teammate pairings</strong>.<span>Add up to 4 allies to find items and augments that work well together.</span>') :n?'Add more enemies or continue with '+n+' of 5.':
+      'We checked recommendations across <strong>'+pairingCount+' champion matchups</strong>.<span>Skipping makes item and augment picks less accurate.</span>')+'</p>'+
     '<div class="setup-roster '+kind+'" aria-label="'+(allySetup?'My team':'Enemy team')+'">'+slots+'</div>'+
     (n<limit?field(kind,allySetup?'Search teammates':n?'Add another enemy':'Search enemy champions'):'')+
     (!allySetup?btn('switch-team',icon('users')+'<span>'+(state.allies.length?'My team · '+state.allies.length+' / 4':'Add my team for even more accurate picks')+'</span>','','textbtn add-team'):'')+
@@ -1895,14 +2124,14 @@ function augmentsView(source            ){
   const pool=source.entries.filter(a=>!s.picks.includes(a.name))
   const results=pool.filter(a=>comparing?s.offers.includes(a.name):!rarity||rarity===a.rarity)
   if(comparing)for(const name of s.offers)if(!results.some(a=>a.name===name)){
-    results.push({...patch.augment(name),tier:'-',reason:'Unlisted for this champion',position:undefined})
+    results.push({...patch.augment(name),tier:'-',reason:'Unlisted for this champion',position:undefined,warning:undefined})
   }
   const {visible,fitCount,group,hasMatchupSection}=rankAugments(results,source.priority,comparing,fitOnly)
   const headings=['S tier',state.enemies.length?'For this matchup':'For your build',comparing?'Other offers':'Champion rankings']
   const rows=visible.map((a,i)=>{
     const label=hasMatchupSection&&(!i||group(a)!==group(visible[i-1]))?headings[group(a)]:''
     const fit=a.position&&a.reason
-    const hint=a.reason?'<small class="'+(fit?'fit':'')+'">'+(fit?icon('users'):'')+esc(a.reason)+'</small>':''
+    const hint=a.warning?'<small>'+esc(a.warning)+'</small>':a.reason?'<small class="'+(fit?'fit':'')+'">'+(fit?icon('users'):'')+esc(a.reason)+'</small>':''
     const remove=comparing?btn('drop-offers:'+a.name,icon('close'),'Remove offer '+a.name,'iconbtn'):''
     const row=btn('pick:'+a.name,augmentBadge(a.tier,a.position)+augmentIcon(a.name)+'<span class="copy"><strong>'+esc(a.name)+'</strong>'+hint+'</span>'+icon('right'),'','augrow')
     return (label?'<h3 class="rank-divider">'+label+'</h3>':'')+(comparing?'<div class="offer-row">'+row+remove+'</div>':row)
@@ -1915,7 +2144,7 @@ function augmentsView(source            ){
     (full?'<p class="notice">Select a filled augment slot to change your picks.</p>'+btn('stage:items','Go to items'+icon('right'),'','primary'):(
     (s.offers.length<4?field('offers',comparing?'Add another offer':'Search or compare up to 4 offers'):'')+
     filter+tip+
-    (fitCount&&!comparing?'<div class="spread fitbar">'+btn('fit',icon('users')+(fitOnly?'Show all tiers':'Matchup picks ('+fitCount+')'),'','fit-link '+(fitOnly?'on':''))+'</div>':'')+
+    (fitCount&&!comparing?'<div class="spread fitbar">'+btn('fit',icon('users')+(fitOnly?'Show all tiers':'Synergies ('+fitCount+')'),'','fit-link '+(fitOnly?'on':''))+'</div>':'')+
     (rows?'<div class="auglist" tabindex="0" aria-label="Ranked augments">'+rows+'</div>':'<p class="empty">'+(pool.length?'No entries for this rarity.':'No ranked augments available.')+'</p>')))
 }
 function bootView(boots                     ){
