@@ -1530,7 +1530,8 @@ function patchIndex(extra                      ,rarityMap                      ,
     const skipRift=s.bought.includes('6653')
     const skipGuiseItem=(id       )=>(id==='6653'&&skipBurn)||(id==='4633'&&skipRift)
     const holdStorm=deferStormsurge(s.me,s.bought,s.picks)
-    const skipSourceItem=(id       ,first=true)=>skipGuiseItem(id)||team.covered.has(id)||(first&&holdStorm&&id==='4646')
+    const excludeMalignance=(id       )=>s.me==='Rumble'&&id==='3118'
+    const skipSourceItem=(id       ,first=true)=>excludeMalignance(id)||skipGuiseItem(id)||team.covered.has(id)||(first&&holdStorm&&id==='4646')
     const shown=new Set        ()
     const blocked=(id       )=>skipSourceItem(id)||(onHit&&!onHit.has(id))||(focused&&!pathFits(id,route.mode ))||
       (apKatarina&&!grantsAP(id))||bootIds.includes(id)||shown.has(id)||conflict(id,s.bought)||(ownsWounds&&woundIds.has(id))
@@ -1606,6 +1607,8 @@ function patchIndex(extra                      ,rarityMap                      ,
       // The first item in a four-part row is a component.
       const source=path.slice(-3)
       const ids=source.map(name=>offerId(itemId(name)))
+      // Keep the original path numbers so recommendations point to visible builds.
+      if(ids.some(excludeMalignance))return {names:[],ids:[],slot:0}
       const names=source.map((name,i)=>woundIds.has(ids[i])?catalogItems[ids[i]]:name)
       return {names,ids,slot:0}
     })
@@ -1940,8 +1943,7 @@ function itemView(source            ,feed                   ){
     const note=source.onHit?'<b>Tickle Monster</b> · '+esc(reason):choice.kind==='priority'?'<b>'+esc(choice.source)+'</b> · '+esc(reason):
       i===0&&kind==='core'?'<b>Recommended</b> · '+detail:
       choice.counterRank?'<b>'+(kind==='core'&&!choice.team?coreLabel:label)+'</b> · '+detail:detail
-    const buildNote=state.me==='Rumble'&&id==='3118'?'<small>this is the Bobby build</small>':''
-    return btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small>'+note+'</small>'+buildNote+'</span>'+icon('plus'),'','itemrow '+(i===0?'first ':'')+kind+(choice.counterRank?' counter-'+choice.counterRank:''))
+    return btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small>'+note+'</small></span>'+icon('plus'),'','itemrow '+(i===0?'first ':'')+kind+(choice.counterRank?' counter-'+choice.counterRank:''))
   }).join('')
   const boots=bootView(source.boots)
   const rows=n<6?list||'<p class="notice">No more matching core items.</p>':'<p class="notice">Select a filled item slot to change your build.</p>'
