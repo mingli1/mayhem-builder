@@ -1447,6 +1447,26 @@ const woundIds=new Set([...Object.keys(woundParts),...Object.values(woundParts)]
 const offerId=(id       )=>woundParts[id]||id
 const manaStarters=new Set(['6655','2503','3118','6657','3003','3040'])
 
+                                                                           
+function rankAugments                         (results    ,priority         ,comparing        ,fitOnly        ){
+  const strong=(a  )=>['S','A','B'].includes(a.tier)
+  const counters=priority.map(name=>results.find(a=>a.name===name&&a.position&&a.reason))
+    .filter((a)       =>!!a&&(!comparing||strong(a)))
+    .sort((a,b)=>Number(strong(b))-Number(strong(a)))
+  const featured=counters.slice(0,4)
+  const eligible=(a  )=>!!a.reason&&(strong(a)||featured.includes(a))
+  const fits=results.filter(eligible)
+  const visible=fitOnly&&!comparing&&fits.length?fits:results.slice()
+  // Keep every S above the matchup section, including when comparing offers.
+  // Within S, give relevant picks the edge and preserve the original rank for ties.
+  const group=(a  )=>a.tier==='S'?0:featured.includes(a)?1:2
+  const weight=(a  )=>counters.includes(a)?counters.indexOf(a):counters.length
+  const tier=(a  )=>'ABCDE'.includes(a.tier)?'ABCDE'.indexOf(a.tier):5
+  visible.sort((a,b)=>group(a)-group(b)||
+    (group(a)===2?tier(a)-tier(b):weight(a)-weight(b))||Number(!!b.reason)-Number(!!a.reason))
+  return {visible,fitCount:fits.length,group,hasMatchupSection:visible.some(a=>group(a)===1)}
+}
+
 function antiHealUpgrades(s      ){
   const part=s.bought.find(id=>components.includes(id))
   if(!part||s.bought.length!==6||s.bought.filter(id=>components.includes(id)).length!==1)return []
@@ -1874,19 +1894,10 @@ function augmentsView(source            ){
   if(comparing)for(const name of s.offers)if(!results.some(a=>a.name===name)){
     results.push({...patch.augment(name),tier:'-',reason:'Unlisted for this champion',position:undefined})
   }
-  // Keep champion ranks intact, even for situational counters above the normal list.
-  const counters=source.priority.map(name=>results.find(a=>a.name===name&&a.position&&a.reason))
-    .filter((a)                            =>!!a)
-  const strong=(tier       )=>['S','A','B'].includes(tier)
-  const featured=counters.filter(a=>!comparing||strong(a.tier))
-    .sort((a,b)=>Number(strong(b.tier))-Number(strong(a.tier))).slice(0,4).map(a=>a.name)
-  const priority=(name       )=>featured.includes(name)?featured.indexOf(name):featured.length
-  const order=(tier       )=>'SABCDE'.includes(tier)?'SABCDE'.indexOf(tier):6
-  results.sort((a,b)=>priority(a.name)-priority(b.name)||order(a.tier)-order(b.tier)||Number(!!b.reason)-Number(!!a.reason))
-  const eligible=(a                       )=>a.reason&&(strong(a.tier)||featured.includes(a.name))
-  const visible=fitOnly&&!comparing&&results.some(eligible)?results.filter(eligible):results
+  const {visible,fitCount,group,hasMatchupSection}=rankAugments(results,source.priority,comparing,fitOnly)
+  const headings=['S tier',state.enemies.length?'For this matchup':'For your build',comparing?'Other offers':'Champion rankings']
   const rows=visible.map((a,i)=>{
-    const label=!featured.length?'':i===0?(state.enemies.length?'For this matchup':'For your build'):i===featured.length?(comparing?'Other offers':'Champion rankings'):''
+    const label=hasMatchupSection&&(!i||group(a)!==group(visible[i-1]))?headings[group(a)]:''
     const fit=a.position&&a.reason
     const hint=a.reason?'<small class="'+(fit?'fit':'')+'">'+(fit?icon('users'):'')+esc(a.reason)+'</small>':''
     const remove=comparing?btn('drop-offers:'+a.name,icon('close'),'Remove offer '+a.name,'iconbtn'):''
@@ -1895,14 +1906,13 @@ function augmentsView(source            ){
   }).join('')
   const filter=comparing?'<div class="spread comparison"><strong>Comparing '+s.offers.length+' of 4</strong>'+textBtn('clear','Clear offers')+'</div>':
     '<div class="spread filter"><div class="tabs">'+['','S','G','P'].map(r=>btn('filter:'+r,rarities[r]||'All','','tab '+(rarity===r?'active':''))).join('')+'</div></div>'
-  const fits=results.filter(eligible)
   const title=full?'Augments picked':comparing?'Choose an offer':'Pick an augment'
-  const tip=!featured.length&&results.length>=3&&results.length===s.offers.length&&comparing&&results.some(a=>a.position)&&results.every(a=>['C','D','E'].includes(a.tier))?'<p class="reroll">Only lower tiers here. Consider a reroll if you have one.</p>':''
+  const tip=results.length>=3&&results.length===s.offers.length&&comparing&&results.some(a=>a.position)&&results.every(a=>['C','D','E'].includes(a.tier))?'<p class="reroll">Only lower tiers here. Consider a reroll if you have one.</p>':''
   return '<div class="spread heading"><h1>'+title+'</h1><span class="round">'+(full?maxPicks+' picked':'Pick '+(s.picks.length+1)+' of '+maxPicks)+'</span></div>'+
     (full?'<p class="notice">Select a filled augment slot to change your picks.</p>'+btn('stage:items','Go to items'+icon('right'),'','primary'):(
     (s.offers.length<4?field('offers',comparing?'Add another offer':'Search or compare up to 4 offers'):'')+
     filter+tip+
-    (fits.length&&!comparing?'<div class="spread fitbar">'+btn('fit',icon('users')+(fitOnly?'Show all tiers':'Matchup picks ('+fits.length+')'),'','fit-link '+(fitOnly?'on':''))+'</div>':'')+
+    (fitCount&&!comparing?'<div class="spread fitbar">'+btn('fit',icon('users')+(fitOnly?'Show all tiers':'Matchup picks ('+fitCount+')'),'','fit-link '+(fitOnly?'on':''))+'</div>':'')+
     (rows?'<div class="auglist" tabindex="0" aria-label="Ranked augments">'+rows+'</div>':'<p class="empty">'+(pool.length?'No entries for this rarity.':'No ranked augments available.')+'</p>')))
 }
 function bootView(boots                     ){
@@ -1959,7 +1969,7 @@ function dialog(title       ,content       ){
   if(!modal.querySelector('.effect-list')||!matchMedia('(pointer: coarse)').matches)modal.querySelector('input')?.focus()
 }
 function info(){
-  dialog('How it works','<div class="details"><p>ARAM Mayhem · Patch '+esc(catalog.patch)+' · '+collection.count+' champions.</p><p>Select an augment or item row to fill the next slot. Select a filled slot to remove it. Empty slots take you to that list.</p><p>Ranks and tiers use the saved patch data. Matchup picks keep their original grades. When comparing offers, only S through B picks can move into the matchup section. Three or four low-tier offers trigger a reroll hint.</p><p>Both teams use common builds for this patch. Tap a portrait to enter items you see in game or flag enemy healing. Your entries take priority. Adding teammates helps identify champion combos, team buffs and shared defenses to shred. Choose AD, AP or Tank to override Auto. Boots take one item slot. Upgrade an anti-heal component in place once the other five items are complete.</p><p>Your match stays in this browser. Game artwork from Riot Data Dragon and CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
+  dialog('How it works','<div class="details"><p>ARAM Mayhem · Patch '+esc(catalog.patch)+' · '+collection.count+' champions.</p><p>Select an augment or item row to fill the next slot. Select a filled slot to remove it. Empty slots take you to that list.</p><p>Ranks and tiers use the saved patch data. S-tier augments always appear first, with the best matches for your build and teams at the top. When comparing offers, only A and B picks can move into the matchup section below S. Three or four low-tier offers trigger a reroll hint.</p><p>Both teams use common builds for this patch. Tap a portrait to enter items you see in game or flag enemy healing. Your entries take priority. Adding teammates helps identify champion combos, team buffs and shared defenses to shred. Choose AD, AP or Tank to override Auto. Boots take one item slot. Upgrade an anti-heal component in place once the other five items are complete.</p><p>Your match stays in this browser. Game artwork from Riot Data Dragon and CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
 }
 
 function closeList(input                 ){
