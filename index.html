@@ -1940,7 +1940,8 @@ function itemView(source            ,feed                   ){
     const note=source.onHit?'<b>Tickle Monster</b> · '+esc(reason):choice.kind==='priority'?'<b>'+esc(choice.source)+'</b> · '+esc(reason):
       i===0&&kind==='core'?'<b>Recommended</b> · '+detail:
       choice.counterRank?'<b>'+(kind==='core'&&!choice.team?coreLabel:label)+'</b> · '+detail:detail
-    return btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small>'+note+'</small></span>'+icon('plus'),'','itemrow '+(i===0?'first ':'')+kind+(choice.counterRank?' counter-'+choice.counterRank:''))
+    const buildNote=state.me==='Rumble'&&id==='3118'?'<small>this is the Bobby build</small>':''
+    return btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small>'+note+'</small>'+buildNote+'</span>'+icon('plus'),'','itemrow '+(i===0?'first ':'')+kind+(choice.counterRank?' counter-'+choice.counterRank:''))
   }).join('')
   const boots=bootView(source.boots)
   const rows=n<6?list||'<p class="notice">No more matching core items.</p>':'<p class="notice">Select a filled item slot to change your build.</p>'
