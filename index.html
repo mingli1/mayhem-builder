@@ -17,40 +17,18 @@ button{justify-content:center;transition:background .13s,color .13s,border-color
 button:focus-visible,.auglist:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 svg{height:18px;width:18px;flex:none}
 header,.spread,.style{justify-content:space-between}
-header{padding:23px clamp(22px,3.5vw,64px)}
-.brand{font-size:21px;font-weight:700;letter-spacing:-.85px}
-.brand svg{color:var(--accent);width:28px;height:28px}
-header i{height:16px;border-left:1px solid var(--line);margin:0 5px}
 .patch,.iconbtn,.textbtn{color:var(--second);font-size:13px;font-weight:500}
 .iconbtn{height:32px;width:32px;border-radius:8px}
 .iconbtn:hover,.tab:hover,.itemrow:hover,.outline:hover{background:var(--hover)}
 .patch:hover,.iconbtn:hover,.textbtn:hover{color:var(--ink)}
 .patch svg,.textbtn svg{width:16px;height:16px}
-.start{margin:auto;width:min(566px,calc(100% - 42px));padding:38px 0 clamp(76px,13vh,178px);text-align:center}
-.start h1{font-size:clamp(29px,4.4vw,43px);line-height:1.2;letter-spacing:-.052em;font-weight:650}
-.start p{margin:11px 0 30px;color:var(--second);font-size:16px;letter-spacing:-.2px}
 .lookup{position:relative;text-align:left}
-.lookup label{display:flex;align-items:center;gap:11px;background:var(--field);border:1px solid var(--border);padding:0 13px;height:44px;border-radius:10px;color:var(--muted)}
-.lookup label:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
 .lookup input{outline:none;flex:1;height:100%;color:var(--ink)}
 input::placeholder{color:var(--muted);opacity:1}
-.large label{height:62px;border-radius:15px;gap:14px;padding:0 18px;font-size:17px;box-shadow:0 5px 18px #0000000a}
-.large svg{width:22px;height:22px;color:var(--second)}
 kbd{display:grid;place-items:center;width:25px;height:26px;font-family:inherit;font-size:14px;border:1px solid var(--border);border-radius:6px;color:var(--second)}
-.large:focus-within kbd{visibility:hidden}
-.shortcuts{margin:30px 1px 18px;font-size:14px;letter-spacing:-.1px}
-.shortcuts strong{font-weight:550;color:var(--second)}
-.shortcuts .textbtn{color:var(--accent);gap:6px}
 .textbtn:hover{text-decoration:underline}
-.quick{display:flex;justify-content:space-between;gap:4px}
-.quick button{flex-direction:column;gap:10px;min-width:62px;font-size:13px;color:var(--second)}
 .pic{width:33px;height:33px;position:relative;overflow:hidden;border-radius:50%;display:inline-grid;vertical-align:middle;place-items:center;isolation:isolate;flex:none;box-shadow:inset 0 0 0 1px #8883;color:var(--second);background:var(--hover);font-weight:600;font-size:12px}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}.pic img.ready{opacity:1}
-.quick .pic{width:56px;height:56px;transition:transform .14s}
-.quick button:hover .pic{transform:translateY(-2px);outline:2px solid var(--accent);outline-offset:3px}
-.quick button:hover{color:var(--ink)}
-footer{display:flex;justify-content:center;align-items:center;gap:8px;padding:22px 0 25px;color:var(--muted)}
-footer .textbtn{color:var(--muted);font-size:12px}
 .results{z-index:10;position:absolute;top:calc(100% + 7px);width:100%;border:1px solid var(--border);border-radius:13px;background:var(--panel);padding:6px;box-shadow:0 12px 38px var(--shadow);max-height:min(350px,40vh);overflow:auto;overscroll-behavior:contain}
 .results button{height:48px;gap:12px;padding:0 12px;justify-content:flex-start;width:100%;font-weight:500;border-radius:8px}
 #offers-list button{height:auto;min-height:46px;padding:6px 9px;line-height:1.35;text-align:left}
@@ -59,52 +37,16 @@ footer .textbtn{color:var(--muted);font-size:12px}
 .results svg{margin-left:auto;width:16px;visibility:hidden;color:var(--muted)}
 .results [aria-selected=true] svg{visibility:visible}
 .none{padding:18px;text-align:center;font-size:14px!important;color:var(--second);margin:0!important}
-
 .bootlist{display:flex;column-gap:14px;row-gap:7px;flex-wrap:wrap}
 .bootlist button{color:var(--accent)}
-
 .oplink,footer a{display:inline-block;color:var(--accent);font-size:13px;text-decoration:none}
 .oplink:hover,footer a:hover{text-decoration:underline}
-footer a{color:var(--muted);font-size:12px;padding-left:8px;border-left:1px solid var(--line)}
-.panel>.oplink{margin-top:15px}
 .empty{border-top:1px solid var(--line);padding:28px 4px 18px;text-align:center;font-size:14px;color:var(--second)}
 .empty p{margin-bottom:12px}
 .empty a{display:inline-block;padding:10px 14px;background:var(--tint);border-radius:9px;font-weight:600}
 .notice{margin:-2px 0 16px;color:var(--second);font-size:13px;overflow-wrap:anywhere}
-.copy{overflow-wrap:anywhere;min-width:0}
-@media(max-width:640px){.brand{font-size:17px!important}.patch{font-size:12px}.brand svg{width:23px}.overview{margin-bottom:12px}header{gap:4px}header .row{gap:4px}}
-@media(max-width:365px){.brand{font-size:15px!important}header i{display:none}}
-.board{width:min(1060px,calc(100% - 56px));margin:10px auto 0;flex:1}
-.overview{margin-bottom:18px}
-.player{gap:14px}
-.player .pic{width:46px;height:46px}
-.player h1{font-size:28px;letter-spacing:-1.2px}
-.outline,.pick{padding:8px 14px;border-radius:9px;font-size:14px;font-weight:550;border:1px solid var(--border)}
-
-.sub,.style,.filter{font-size:13px;color:var(--second)}
-
-.cols{display:grid;grid-template-columns:1.24fr 1fr;gap:18px;align-items:start}
-.panel,dialog{padding:22px 24px;border:1px solid var(--line);background:var(--panel);border-radius:17px;min-width:0}
-h2{font-size:19px;letter-spacing:-.55px;font-weight:630}
-.panel>.spread:first-child{margin-bottom:16px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-.chip{padding:5px 8px;border-radius:7px;gap:3px;font-size:12px;background:var(--tint);color:var(--accent)}
-.chip svg{width:14px;height:14px}
-.filter,.style{margin:12px 0 5px;min-height:35px;gap:4px}
-.tab{padding:6px 12px;border-radius:7px;font-weight:550}
-.tab.active,.pick{background:var(--tint);color:var(--accent);border:0}
 .pick{padding:7px 13px}
 .pick:hover{background:var(--accent);color:var(--bg)}
-.auglist{max-height:clamp(330px,48vh,575px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;padding-right:8px}
-.augrow,.itemrow{display:flex;align-items:center;text-align:left;gap:13px;border-top:1px solid var(--line);padding:14px 0;width:100%}
-.augrow{padding:11px 0;gap:11px}
-.augrow>.row{gap:3px;flex:none}
-.augrank{display:grid;justify-items:center;align-items:center;flex:none;min-width:29px;gap:4px}
-.augposition{font-variant-numeric:tabular-nums;font-size:11px;line-height:1;color:var(--second)}
-.ungraded{color:var(--muted)}
-.augicon{width:37px;height:37px;border-radius:9px;background:#0b0d11;color:#acafb9}
-.augicon img{object-fit:contain;box-sizing:border-box;padding:2px;background:#0b0d11}
-.chip.picked{gap:6px;padding:4px 7px 4px 4px;overflow-wrap:anywhere}
 .picked .augicon{width:21px;height:21px;border-radius:5px;font-size:10px}
 .picked .augicon img{padding:1px}
 .grade{background:var(--hover);font-size:14px;border-radius:8px;font-weight:650;min-width:31px;line-height:32px;text-align:center;color:var(--second)}
@@ -120,14 +62,6 @@ h2{font-size:19px;letter-spacing:-.55px;font-weight:630}
 .light .augrank .grade.B{color:#5e408e;background:#efe9ff}
 .light .augrank .grade.C{color:#835600;background:#fff1d6}
 .light .augrank .grade.D{color:#983740;background:#ffe7e7}
-.copy{flex:1;font-size:13px;color:var(--second)}
-.copy strong{font-size:15px;color:var(--ink);font-weight:600;letter-spacing:-.25px}
-small{font-size:12px;color:var(--muted)}
-.copy small{display:block;margin-top:3px}
-.style{margin-bottom:14px}
-
-.itemrow{padding:14px 4px}
-.itemrow .pick{font-size:12px;padding:6px 9px}
 .situational{border-top:1px solid var(--line);padding:12px 0}
 .situational h3{margin:0;font-size:15px;letter-spacing:-.28px;font-weight:600}
 .situational .textbtn{gap:4px;min-height:32px;color:var(--accent)}
@@ -141,15 +75,6 @@ small{font-size:12px;color:var(--muted)}
 .item-sources{display:flex;gap:18px;flex-wrap:wrap;margin-top:15px}
 @media(max-width:440px){.situational-item{gap:6px;font-size:12px;padding-inline:2px}.situational-item .square{width:25px;height:25px}#situational-list{column-gap:8px}}
 @media(max-width:360px){#situational-list{grid-template-columns:1fr}}
-.owned .pic{width:20px;height:20px;font-size:9px;border-radius:4px}
-.owned{gap:6px}
-details{border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--second)}
-summary{cursor:pointer}summary:hover{color:var(--ink)}
-ol{margin:10px 0 0;padding-left:22px;line-height:1.9}
-.itemrow:hover .pick{background:var(--accent);color:var(--bg)}
-@media(max-width:400px){.itemrow .square{width:27px;height:27px}.itemrow .pick{font-size:11px;padding:5px 7px}.itemrow{gap:8px}.panel .textbtn{font-size:12px}.panel h2{font-size:17px}}
-.square{border-radius:8px;width:38px;height:38px}
-
 dialog{color:var(--ink);width:min(440px,94vw);max-height:88svh;padding:24px;box-shadow:0 20px 80px var(--shadow)}
 dialog::backdrop{background:#05060aa6;backdrop-filter:blur(4px)}
 dialog .lookup,dialog p,.actions{margin-top:18px}
@@ -157,54 +82,203 @@ dialog .results{position:relative;border:0;box-shadow:none;margin-top:12px;max-h
 dialog p{color:var(--second);font-size:14px}
 .details small{display:block;margin-top:18px}
 .actions{justify-content:flex-end}
-nav{display:none}
-@media(max-width:840px){
-  nav{display:flex;gap:4px;background:var(--field);border-radius:10px;padding:4px;margin-bottom:12px;font-size:14px;color:var(--second)}
-  nav button{flex:1}
-  .cols.items .panel:first-child,.cols.augments .panel:last-child{display:none}
-  .cols{grid-template-columns:1fr}
-  .board{max-width:620px}
-
-  .auglist{max-height:330px}
+/* Match screen */
+:root{--bg:#0d0f12;--field:#191c21;--panel:#14171b;--line:#262a30;--border:#343a42;--hover:#20242a;--tint:#19302b;--accent:#70e2bb;--muted:#939ba8;--second:#b5bdc8;--ink:#f4f6f8;--blue:#95baff;--red:#f49a9e}
+:root.light{--bg:#f7f9fb;--panel:#fff;--field:#f2f5f8;--line:#dfe4e9;--hover:#e8eef1;--border:#cfd6df;--tint:#dff6ed;--accent:#087558;--muted:#616b79;--second:#4d5965;--ink:#14202b;--blue:#225ba8;--red:#b53d4f}
+.frame{margin-inline:auto;width:min(994px,calc(100% - 64px))}
+.start{margin:auto;width:min(680px,calc(100% - 44px));padding-bottom:12svh;text-align:center}
+.start h1{font-size:clamp(31px,4.2vw,45px);line-height:1.13;letter-spacing:-.052em;font-weight:640;text-wrap:balance;margin-bottom:32px}
+.start .lookup{max-width:570px;margin:auto}
+.inputwrap{display:flex;align-items:center;gap:12px;color:var(--muted);height:46px;border-radius:11px;padding:0 14px;border:1px solid var(--border);background:var(--field);transition:box-shadow .15s,border-color .15s}
+.inputwrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
+.inputwrap svg{width:19px;height:19px}
+.large .inputwrap{height:66px;padding:0 13px 0 20px;font-size:18px;border-radius:17px;gap:15px}
+.large .inputwrap>svg{width:23px;height:23px;color:var(--second)}
+.go{background:var(--hover);border:1px solid var(--border);padding:8px;border-radius:10px}
+.go svg{width:20px;height:20px}
+.large:has(input:not(:placeholder-shown)) .go,.go:hover{background:var(--accent);color:var(--bg);border-color:transparent}
+.large:has(input:not(:placeholder-shown)) .go svg,.go:hover svg{color:inherit}
+.start .results{max-height:min(307px,38svh)}
+.results .augrank{margin-left:auto}
+#offers-list svg{margin-left:0}
+#offers-list button{gap:10px}
+header{display:block;padding:0;border-bottom:1px solid var(--line)}
+header .frame{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:18px;min-height:83px}
+.identity,.tools,nav,.tabs,.heading,.fit,.roster,.inventory,.primary,.pick,.member,.forward,.tools .outline,.chips{display:flex;align-items:center}
+.identity{gap:13px;min-width:0}
+.identity .pic{width:43px;height:43px;border:1px solid var(--border)}
+.identity strong{font-size:22px;letter-spacing:-.7px;line-height:1.08}
+nav{gap:3px;padding:4px;background:var(--field);border-radius:12px}
+.stage{gap:8px;color:var(--second);font-size:14px;font-weight:600;border-radius:9px;padding:9px 18px;min-width:122px}
+.stage:hover{color:var(--ink)}
+.stage.chosen{color:var(--accent);background:var(--tint)}
+.stage svg{width:17px;height:17px}
+.tools{justify-content:flex-end;gap:6px}
+.outline,.primary{padding:8px 13px;font-size:13px;line-height:1.4;font-weight:550;border:1px solid var(--border);border-radius:9px}
+.outline svg{width:16px;height:16px}
+.tools .outline{margin-left:10px}
+.primary{background:var(--accent);color:var(--bg);border-color:transparent}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 292px;grid-template-rows:auto 1fr;gap:15px clamp(30px,5.5vw,78px);padding-block:36px;align-items:start}
+.main-view{grid-row:1/3;min-width:0}
+.heading{margin:0 0 20px;gap:10px}
+.heading h1{font-size:31px;line-height:1.24;letter-spacing:-1.2px;font-weight:650}
+.heading .textbtn,.comparison .textbtn{color:var(--accent)}
+.round,.count,.foot .textbtn,.filter,.comparison,.fitbar,.sub{font-size:13px;color:var(--muted);font-weight:500}
+.round{font-variant-numeric:tabular-nums}
+.panel,dialog{padding:19px;border:1px solid var(--line);background:var(--panel);border-radius:16px;min-width:0}
+h2,h3{font-weight:600;line-height:1.3;margin:0}
+h2{font-size:18px;letter-spacing:-.45px}
+h3{font-size:14px;letter-spacing:-.15px}
+.section-title{margin-bottom:18px}
+.count{font-size:12px;font-variant-numeric:tabular-nums}
+.mobile-team{display:none}
+.squad+.squad{margin-top:19px}
+.squad h3{display:flex;align-items:center;gap:8px;font-weight:550;font-size:13px}
+.squad h3:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.enemies h3:before{background:var(--red)}
+.squad .inputwrap{font-size:14px;height:40px;border-radius:9px;gap:9px;padding-inline:11px}
+.squad .inputwrap svg{width:16px;height:16px}
+.squad .lookup,.roster{margin-top:10px}
+.roster{flex-wrap:wrap;gap:10px}
+.member{position:relative}
+.member .pic{height:36px;width:36px}
+.member svg{position:absolute;right:-3px;top:-2px;color:var(--second);border-radius:50%;padding:2px;background:var(--field);width:15px;height:15px;box-shadow:0 0 0 1px var(--border)}
+.member:hover svg{color:var(--red)}
+.loadout{margin-top:16px}
+.loadout .spread:not(:first-child){margin-top:17px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0}
+.main-view>.chips{margin:0 0 16px}
+.chip{border-radius:8px;gap:6px;padding:5px 7px 5px 5px;font-size:13px;text-align:left;background:var(--field);overflow-wrap:anywhere}
+.chip .augicon{width:23px;height:23px;border-radius:5px}
+.chip svg{width:14px;color:var(--second)}
+.chip:hover{background:var(--hover)}
+.forward{width:100%;justify-content:center;border:1px solid var(--border);border-radius:10px;font-size:14px;font-weight:550;padding:11px;color:var(--second)}
+.forward:hover{color:var(--ink);background:var(--hover)}
+.next{background:var(--tint);color:var(--accent);border-color:transparent}
+.next:hover,.pick:hover,.itemrow:hover .pick{background:var(--accent);color:var(--bg)}
+.foot{text-align:center;margin-top:20px;color:var(--muted);font-size:12px}
+.foot button{margin:auto;font-size:12px}
+.filter,.comparison{min-height:34px;margin:15px 0 9px;gap:4px}
+.filter a,.item-sources a{font-size:12px;color:var(--muted)}
+.tabs{gap:4px}
+.tab{padding:7px 13px;border-radius:8px;font-weight:550;color:var(--second)}
+.tab.active,.pick{background:var(--tint);color:var(--accent);border:0}
+.fitbar{margin-bottom:10px}
+.fit-link{gap:6px;font-size:13px;color:var(--accent);border-radius:6px;padding:5px 9px}
+.fit-link.on{background:var(--tint)}
+.fit-link:hover{text-decoration:underline}
+.fit-link svg,.fit svg{height:15px;width:15px}
+.fit{gap:6px;color:var(--accent)}
+.reroll{font-size:13px;color:var(--second);margin:8px 0 15px}
+.comparison strong{color:var(--ink);font-size:14px}
+.pick{font-size:13px;padding:8px 13px;gap:6px;border-radius:9px;font-weight:600}
+.pick svg{width:15px;height:15px}
+.auglist{max-height:max(320px,calc(100svh - 322px));overflow:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;padding-right:7px}
+.augrow,.itemrow{display:flex;align-items:center;text-align:left;gap:14px;border-top:1px solid var(--line);padding:11px 3px;width:100%}
+.augrow{min-height:64px}
+.augrank{display:flex;align-items:center;gap:7px;flex:none}
+.augposition{font-variant-numeric:tabular-nums;font-size:12px;width:32px;line-height:1;color:var(--muted);order:-1}
+.ungraded{color:var(--muted);padding:0 8px}
+.augicon{width:40px;height:40px;border-radius:9px;background:#0b0d11;color:#acafb9}
+.augicon img{object-fit:contain;box-sizing:border-box;padding:2px;background:#0b0d11}
+.copy{flex:1;font-size:13px;color:var(--second);min-width:0;overflow-wrap:anywhere}
+.copy strong{font-size:16px;color:var(--ink);font-weight:600;letter-spacing:-.25px}
+small{font-size:12px;color:var(--muted)}
+.copy small{display:block;margin-top:3px;font-size:13px}
+.copy small.fit{display:flex;color:var(--accent)}
+.inventory{margin-bottom:16px}
+.inventory .roster{margin:0;gap:12px}
+.inventory .count{white-space:nowrap}
+.square,.owned .pic{border-radius:9px;width:41px;height:41px}
+.itemrow{padding:13px 10px;min-height:75px;border-top:none;border-bottom:1px solid var(--line)}
+.itemrow:has(+.situational),.itemrow:has(+details){border-bottom:none}
+.itemrow:hover{border-radius:10px}
+.itemrow.first{border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--tint) 46%,var(--bg));margin:0 0 4px;padding:15px 10px}
+.itemrow.first .pick{color:var(--bg);background:var(--accent)}
+.itemrow b{font-weight:500}
+.itemrow.matchup b{color:var(--accent)}
+.itemrow .pick{min-width:91px}
+.situational{padding-block:16px}
+details{border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--second)}
+summary{cursor:pointer}summary:hover{color:var(--ink)}
+ol{margin:10px 0 0;padding-left:22px;line-height:1.9}
+@media(max-width:850px){
+.frame{width:min(640px,calc(100% - 36px))}
+header .frame{grid-template-columns:1fr auto;gap:12px;padding:15px 0}
+nav{grid-column:1/-1;grid-row:2}
+.stage{flex:1;padding-block:7px}
+.game{display:flex;flex-direction:column;gap:15px;padding-top:17px}
+.game>*{width:100%}
+.teams{order:-1;padding:0;background:transparent;border:none}
+.mobile-team{display:flex;width:100%;justify-content:flex-start;font-size:14px;color:var(--second);min-height:32px}
+.mobile-team span{margin-left:auto;font-size:12px;color:var(--muted)}
+.teams .section-title,.teams:not(.open) .team-fields{display:none}
+.teams.open .mobile-team svg:last-child{transform:rotate(180deg)}
+.team-fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0}
+.squad+.squad{margin-top:0}
+.squad .results{min-width:220px}
+.allies .results{right:0}
+.squad .roster{gap:7px}
+.squad .pic{width:30px;height:30px}
+.auglist{max-height:max(315px,calc(100svh - 421px));padding:0}
+.heading{margin-bottom:14px}
+.heading h1{font-size:26px}
+.identity .pic{width:36px;height:36px}
+.identity strong{font-size:19px}
+.lookup input{font-size:16px}
+.main-view>.lookup kbd{display:none}
+.foot{margin-top:14px}
 }
-@media(max-width:580px){
- header{padding:18px}
- .brand{font-size:19px}
- .start{padding-bottom:70px}
- .start p{font-size:14px;margin:10px auto 24px}
- .large label{height:55px;font-size:16px}
- .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:17px 7px}
- .quick button{gap:6px}
- .quick .pic{height:49px;width:49px}
- .board{width:calc(100% - 26px)}
- .player h1{font-size:23px}
- .panel{padding:16px 14px}
- .augrow,.itemrow{gap:9px}
- .augrow{padding:10px 0}
- .augrow .augicon{width:32px;height:32px}
- .augrank{min-width:26px}
- .augrow .copy{font-size:12px}
- #offers-list button{gap:8px;font-size:14px}
- #offers-list svg{display:none}
- .auglist{padding-right:0}
- .filter{gap:1px}
- .tab{padding-inline:9px}
- .copy strong{font-size:14px}
- .pick{padding:7px 10px}
-
- kbd{display:none}
- .results{max-height:35svh}
- .lookup input{font-size:16px}
-
+@media(max-width:540px){
+.start{padding-bottom:19svh}
+.start h1{font-size:clamp(30px,8.4vw,39px);margin-bottom:25px}
+.large .inputwrap{height:57px;border-radius:14px;padding:0 10px 0 15px;gap:10px}
+.large .go{padding:6px}
+.start .results{max-height:36svh}
+.frame{width:calc(100% - 30px)}
+.tools{gap:1px}
+.tools .outline{margin-left:5px;padding:7px 10px}
+.stage{min-width:0}
+.tools .outline svg{display:none}
+.augrow,.itemrow{gap:9px;padding-inline:0}
+.augrow{min-height:58px;padding-block:9px}
+.augrow .augicon{width:34px;height:34px}
+.copy strong{font-size:14px}
+.copy small{font-size:12px}
+.pick{padding:8px 11px}
+.augrow .pick svg{display:none}
+.augrow .iconbtn{width:22px}
+.augrank{flex-direction:column;gap:4px;min-width:26px}
+.augposition{order:1;text-align:center;width:auto;font-size:11px}
+.tab{padding:6px 9px}
+.filter{margin:10px 0 6px}
+.itemrow .pick{padding:7px;min-width:0}
+.itemrow.first{padding:12px 7px}
+.itemrow .square{width:35px;height:35px}
+.owned .pic{width:33px;height:33px}
+#offers-list .augrank{flex-direction:row}
+#offers-list button{font-size:14px;gap:7px}
+#offers-list svg{display:none}
+.inventory .roster{gap:9px}
 }
-@media(max-width:365px){
- .augrow{gap:6px}
- .augrow .pick{font-size:13px;padding:7px 8px}
- .augrow .iconbtn{width:26px}
- .augrow .augicon{width:28px;height:28px}
- .filter .tab{padding-inline:7px}
- .panel>.spread .sub{font-size:12px}
+@media(max-width:380px){
+.identity{gap:8px}
+.identity strong{font-size:16px}
+.tools .outline{font-size:12px}
+.itemrow .pick span{display:none}
+.tabs{gap:0}
+.squad .inputwrap{padding-inline:8px;gap:6px}
+.squad .inputwrap svg{display:none}
+.squad .lookup input{font-size:14px}
 }
+@media(max-width:340px){.filter .oplink{display:none}.tools .iconbtn:first-child{display:none}}
+
+.dmg{margin-top:18px;padding-top:15px;border-top:1px solid var(--line);grid-column:1/-1}
+.dmg h3{font-size:13px;font-weight:550}
+.dmg .tab{font-size:12px;padding:6px 9px}
+@media(max-width:850px){.dmg{margin-top:0;padding-top:10px}}
+@media(max-width:380px){.squad .lookup input{font-size:16px}.squad .lookup input::placeholder{font-size:13px}}
+@media(max-height:790px) and (min-width:851px){.game{padding-block:22px}.auglist{max-height:max(290px,calc(100svh - 320px))}}
 </style>
 </head>
 <body>
@@ -236,8 +310,8 @@ const exclusive=['3006 3008 3009 3020 3047 3111 3158','3036 3033 6694 3071 3302'
 
 ;
 
-                                                                            
-const empty=()      =>({me:'',picks:[],offers:[],bought:[]})
+                                                                                                                               
+const empty=()      =>({me:'',picks:[],offers:[],bought:[],enemies:[],allies:[]})
 const contains=(list       ,id       )=>list.split(' ').includes(id)
 function conflict(id       ,bought         ){
   return bought.includes(id)||exclusive.some(group=>contains(group,id)&&bought.some(x=>contains(group,x)))
@@ -296,12 +370,174 @@ function opChoices(paths         ,owned         ,blocked                        
 ;
 
 
+// Kit traits, not pick-rate estimates. Only direct champion interactions qualify.
+const muSet=(names       )=>new Set(names.split(' '))
+const muPhysical=muSet('Aatrox Akshan Ambessa Aphelios Ashe Belveth Briar Caitlyn Camille Corki Darius Draven DrMundo Ezreal Fiora Gangplank Garen Gnar Graves Hecarim Illaoi Irelia JarvanIV Jax Jayce Jhin Jinx Kaisa Kalista Katarina Kayle Kayn Khazix Kindred Kled KogMaw KSante LeeSin Lucian MasterYi MissFortune MonkeyKing Naafiri Nasus Nilah Nocturne Olaf Pantheon Poppy Pyke Qiyana Quinn RekSai Renekton Rengar Riven Samira Senna Sett Sion Sivir Skarner Smolder Talon Tristana Trundle Tryndamere Twitch Urgot Varus Vayne Vi Viego Warwick Xayah XinZhao Yasuo Yone Yorick Yunara Zaahen Zed Zeri')
+const muAPItems=muSet('2503 2510 2522 3003 3040 3089 3100 3102 3115 3116 3118 3135 3137 3152 3157 3165 3916 4628 4629 4633 4645 4646 6653 6655 6657 8010')
+const muADItems=muSet('1038 2501 2512 2517 2523 3004 3031 3032 3033 3036 3042 3053 3071 3072 3073 3074 3078 3087 3095 3123 3134 3139 3142 3153 3156 3161 3179 3181 3302 3508 3748 3814 4003 4004 6333 6609 6610 6631 6672 6673 6676 6692 6694 6695 6696 6697 6698 6699')
+const muWounds=muSet('3123 3916 3076 3033 3165 6609 3075')
+const muShields=muSet('Ambessa Annie Camille Diana Ekko Ivern Janna JarvanIV Karma KSante LeeSin Lulu Lux Milio Mordekaiser Nautilus Orianna Poppy Rakan Rell Renata Riven Rumble Seraphine Senna Sett Shen Sion Skarner Sona TahmKench Taric Thresh Urgot Vi Viktor Volibear Yasuo Yone Yuumi')
+const muHealing=muSet('Aatrox Briar Darius DrMundo Fiora Fiddlesticks Illaoi Irelia Kayn Maokai Milio Nami Nilah Olaf Rengar Senna Seraphine Sona Soraka Swain Taric Trundle Vladimir Warwick Yuumi Zaahen Zac')
+const muSustain=muSet('Ivern Janna Karma Lulu Lux Milio Nami Orianna Rakan Renata Senna Seraphine Shen Sona Soraka Taric Thresh Yuumi')
+const muTanks=muSet('Alistar Amumu Braum Chogath DrMundo Galio KSante Leona Malphite Maokai Nautilus Nunu Ornn Poppy Rammus Rell Sejuani Shen Sion Skarner TahmKench Taric Thresh Volibear Zac')
+const muBig=muSet('Chogath DrMundo Ornn Sion TahmKench Zac')
+const muMarksmen=muSet('Akshan Aphelios Ashe Caitlyn Draven Ezreal Jhin Jinx Kaisa Kalista Kindred KogMaw Lucian MissFortune Quinn Samira Senna Sivir Smolder Tristana Twitch Varus Vayne Xayah Yunara Zeri')
+const muOnHit=muSet('Akshan Aphelios Ashe Belveth Briar Irelia Jax Jinx Kaisa Kalista Kayle Kindred KogMaw MasterYi Quinn Tristana Trundle Twitch Varus Vayne Viego Warwick XinZhao Yasuo Yone Yunara')
+const muAutos=muSet('Akshan Aphelios Ashe Belveth Briar Caitlyn Draven Irelia Jax Jhin Jinx Kaisa Kalista Kayle Kindred KogMaw Lucian MasterYi Nilah Quinn Samira Senna Sivir Tristana Tryndamere Twitch Varus Vayne Viego Warwick Xayah XinZhao Yasuo Yone Yunara Zeri')
+const muMagic=muSet('Ahri Akali Anivia Annie AurelionSol Aurora Azir Brand Cassiopeia Diana Ekko Elise Evelynn Fiddlesticks Fizz Gragas Gwen Heimerdinger Hwei Karthus Kassadin Katarina Kayle Kennen Leblanc Lillia Lissandra Locke Lux Malzahar Mel Mordekaiser Morgana Neeko Nidalee Orianna Rumble Ryze Seraphine Singed Swain Sylas Syndra Taliyah Teemo TwistedFate Veigar Velkoz Vex Viktor Vladimir Xerath Ziggs Zoe Zyra')
+const muCC=muSet('Ahri Amumu Anivia Annie Ashe Bard Brand Cassiopeia Elise Evelynn Fiddlesticks Jhin Kennen Leona Lissandra Lux Maokai Morgana Neeko Rammus Renekton Ryze Sejuani Seraphine Shen Sona Syndra Taric TwistedFate Varus Veigar Vex Xerath Zoe Zyra')
+const muSupport=muSet('Ivern Janna Karma Lulu Milio Nami Renata Seraphine Sona Soraka Taric Yuumi')
+const muPoke=muSet('Ashe Caitlyn Ezreal Hwei Jayce Jhin Jinx Kaisa KogMaw Lux Mel Nidalee Seraphine Varus Velkoz Xerath Ziggs Zoe')
+const muDive=muSet('Akali Ambessa Camille Diana Ekko Fizz Hecarim Irelia JarvanIV Jax Kassadin Katarina Kayn Khazix LeeSin Malphite MasterYi MonkeyKing Naafiri Nocturne Pantheon Rengar Talon Vi Viego XinZhao Yasuo Yone Zed')
+const muEngage=muSet('Alistar Amumu Blitzcrank Diana Galio JarvanIV Leona Malphite Maokai MonkeyKing Nautilus Neeko Ornn Rakan Rell Sejuani Seraphine Sona Thresh Vi Yasuo Yone Zac')
+const muKnockup=muSet('Aatrox Alistar Blitzcrank Braum Chogath Diana Galio Gragas Janna JarvanIV Malphite MonkeyKing Nautilus Ornn Poppy Rakan Rell Sion Vi Yone Zac')
+const muArea=muSet('Anivia AurelionSol Brand Cassiopeia Fiddlesticks Kennen Karthus Katarina MissFortune Orianna Rumble Samira Ziggs')
+const muThreat=muSet('Ahri Ashe Blitzcrank Fizz Janna Leona Lulu Lux Malphite Malzahar Morgana Nautilus Sejuani Seraphine Thresh Varus Veigar Vi Zoe')
+const muDisengage=muSet('Alistar Janna Lulu Milio Poppy Thresh Vayne Gragas')
+const muNames                      ={Chogath:"Cho'Gath",DrMundo:'Mundo',KSante:"K’Sante",MonkeyKing:'Wukong',Kaisa:"Kai’Sa",Khazix:"Kha’Zix",KogMaw:"Kog’Maw",Velkoz:"Vel’Koz",Belveth:"Bel’Veth",RekSai:"Rek’Sai",Leblanc:'LeBlanc',JarvanIV:'Jarvan IV'}
+const muName=(id       )=>muNames[id]||id.replace(/([a-z])([A-Z])/g,'$1 $2')
+const muMatch=(team         ,trait            )=>[...new Set(team.filter(id=>trait.has(id)))]
+const muLabel=(group         ,plural       )=>group.length===1?muName(group[0]):group.length+' '+plural
+
+function buildDamage(me       ,bought         )          {
+  const ap=bought.filter(id=>muAPItems.has(id)).length
+  const ad=bought.filter(id=>muADItems.has(id)).length
+  return (ap===ad?muPhysical.has(me):ad>ap)?'AD':'AP'
+}
+function counters(me       ,enemies         ,allies         ,bought         ,damage           )                            {
+  const options                            =[]
+  if(!me||!enemies.length||bought.length>=6)return options
+  const physical=(damage||buildDamage(me,bought))==='AD'
+  const add=(id       ,reason       )=>{
+    if(!conflict(id,bought)&&!options.some(x=>x.id===id))options.push({id,reason})
+  }
+  const shields=muMatch(enemies,muShields),heals=muMatch(enemies,muHealing)
+  const tanks=muMatch(enemies,muTanks),magic=muMatch(enemies,muMagic)
+  const autos=muMatch(enemies,muAutos),cc=muMatch(enemies,muCC),dive=muMatch(enemies,muDive)
+  const tank=muTanks.has(me),support=muSupport.has(me)
+  if(physical&&shields.length>=2)add('6695','Cut shields from '+(shields.length===2?shields.map(muName).join(' and '):muLabel(shields,'enemies')))
+  if(heals.length&&!bought.some(id=>muWounds.has(id))){
+    add(physical?'3123':'3916','Cut healing vs '+muLabel(heals,'healers'))
+  }
+  if(physical&&shields.length===1&&muSustain.has(shields[0]))add('6695','Cut shields from '+muName(shields[0]))
+  if(tanks.length>=2&&!tank&&!support){
+    const target=muLabel(tanks,'tanks')
+    if(physical&&muOnHit.has(me))add('3153','Current-health hits vs '+target)
+    else if(physical)add('6694','Armor penetration vs '+target)
+    else add('6653','Health burn vs '+target)
+  }
+  if(!physical&&!tank&&!support&&dive.length&&!bought.includes('2420'))add('3157','Stasis vs '+muLabel(dive,'divers'))
+  if(magic.length>=2){
+    const target=muLabel(magic,'magic threats')
+    if(tank){
+      const help=muMatch(allies,muSustain)
+      if(help.length)add('3065','MR vs '+target+' + '+muName(help[0])+' support')
+      else add('2504','Magic shield vs '+target)
+    }else if(physical)add('3156','Magic shield vs '+target)
+    else if(!support)add('3102','Magic resist vs '+target)
+  }
+  if(me!=='Cassiopeia'){
+    if(cc.length>=2)add('3111','Shorten CC from '+muLabel(cc,'enemies'))
+    if(autos.length>=2)add('3047','Reduce attacks from '+muLabel(autos,'enemies'))
+  }
+  return options.slice(0,3)
+}
+
+function augmentHints(me       ,enemies         ,allies         )                      {
+  const hints                      ={}
+  if(!me)return hints
+  const foes=(trait            )=>muMatch(enemies,trait)
+  const friends=(trait            )=>muMatch(allies.filter(id=>id!==me),trait)
+  const tanks=foes(muTanks),big=foes(muBig),poke=foes(muPoke),dive=foes(muDive)
+  const magic=foes(muMagic),cc=foes(muCC),autos=foes(muAutos),threat=foes(muThreat)
+  const engage=friends(muEngage),carry=friends(muMarksmen),shields=friends(muShields).filter(id=>muSustain.has(id))
+  const line=dive[0]||tanks[0]
+  if(tanks.length){
+    const target=muLabel(tanks,'tanks')
+    hints['Thread the Needle']='Penetrate defenses vs '+target
+    hints['Magic Missile']='Max-health damage vs '+target
+    hints.Erosion='Shred resists vs '+target
+    if(muAutos.has(me))hints.Firebrand='Stack burns on '+muName(tanks[0])
+  }
+  if(big.length)hints['Giant Slayer']='Bonus damage vs larger targets like '+muName(big[0])
+  if(poke.length){
+    const target=muLabel(poke,'poke threats')
+    hints['Mountain Soul']='Shield between volleys vs '+target
+    hints['Ocean Soul']='Recover between trades vs '+target
+    if(muPoke.has(me)){
+      hints['Skilled Sniper']='More long-range casts vs '+target
+      hints['From Downtown']='Trade at long range vs '+target
+    }
+  }
+  if(muPoke.has(me)&&engage.length)hints['Skilled Sniper']='Land distant hits after '+muName(engage[0])+' engages'
+  if(muPoke.has(me)&&!hints['Skilled Sniper']){
+    const ranged=foes(muSustain)[0]||foes(muMarksmen)[0]
+    if(ranged)hints['Skilled Sniper']='Repeat long-range hits on '+muName(ranged)
+  }
+  if(muMarksmen.has(me)&&(line||poke.length)){
+    const reason=line?'Keep distance from '+muName(line):'Safer attacks vs '+muName(poke[0])
+    for(const name of ['Scoped Weapons','Scopier Weapons','Scopiest Weapons'])hints[name]=reason
+    if(line)hints['Tap Dancer']='Kite '+muName(line)+' with each attack'
+  }
+  if(threat.length)hints['Veil of Warding']='Block a spell from '+muName(threat[0])
+  const peel=foes(muDisengage)[0]
+  if(peel&&(muDive.has(me)||muEngage.has(me)||me==='Warwick')){
+    hints.Flashy='Re-engage after '+muName(peel)+' peels'
+    hints['Ultimate Unstoppable']='Resist '+muName(peel)+'’s crowd control after R'
+  }
+  if(magic.length>=2)hints['Mystic Guard']='Magic resist vs '+muLabel(magic,'magic threats')
+  if(autos.length>=2)hints.Fortified='Armor vs '+muLabel(autos,'attackers')
+  if(cc.length>=2){
+    hints['Steadfaster Presence']='Tenacity vs '+muLabel(cc,'CC threats')
+    hints['Ultimate Unstoppable']='Resist CC from '+muName(cc[0])+' after R'
+  }
+  if(dive.length){
+    const target=muLabel(dive,'divers')
+    hints['Escape Plan']='Shield and speed vs '+target
+    if(muCC.has(me)||muEngage.has(me))hints['Courage of the Colossus']='Shield when you lock down '+muName(dive[0])
+    if(muAutos.has(me))hints['Shrink Ray']='Attack '+muName(dive[0])+' to weaken their damage'
+    if(muDive.has(me)||me==='Amumu')hints["Outlaw's Grit"]='Dash for resists vs '+target
+  }
+  if(engage.length){
+    const ally=muName(engage[0])
+    hints['Searing Dawn']=ally+' can trigger your marks'
+    if(muSustain.has(me))hints['Sonic Boom']='Slow foes around '+ally+' on engage'
+  }
+  const knockup=friends(muKnockup)[0],area=friends(muArea)[0]
+  if(me==='Yasuo'&&knockup)hints['Ultimate Recursion']='More ults off '+muName(knockup)+' knockups'
+  if(me==='Amumu'&&(area||carry.length||dive.length)){
+    const target=area||carry[0]
+    hints['Ultimate Revolution']=target?'Chain stuns for '+muName(target):'Stun '+muName(dive[0])+' again'
+    if(target)hints['Ultimate Recursion']='More setups for '+muName(target)
+  }
+  if(shields.length)hints['Mighty Shield']=muName(shields[0])+' shields grant adaptive force'
+  if(carry.length){
+    const ally=muName(carry[0])
+    if(muSustain.has(me)){
+      hints['All For You']=muShields.has(me)?'Stronger shields for '+ally:'Stronger heals for '+ally
+      hints["Windspeaker's Blessing"]='Give '+ally+' armor and magic resist'
+    }
+    if(muTanks.has(me)||muEngage.has(me))hints['Searing Dawn']=ally+' can trigger your marks'
+  }
+  return hints
+}
+
+;
 
 
+
+
+
+
+// Keep raw OP.GG names in the source references. Only offer the component to buy.
+const woundParts                      ={'3033':'3123','6609':'3123','3165':'3916','3075':'3076'}
+const woundIds=new Set([...Object.keys(woundParts),...Object.values(woundParts)])
+const offerId=(id       )=>woundParts[id]||id
 
                                                                                                                                                                 
 function patchIndex(extra                      ,rarityMap                      ){
-  const ids=new Map(Object.entries({...items,...extra}).map(([id,name])=>[normalize(name),id]))
+  const catalogItems={...items,...extra}
+  const ids=new Map(Object.entries(catalogItems).map(([id,name])=>[normalize(name),id]))
   const labels=new Map(Object.entries(rarityMap).map(([name,rarity])=>[normalize(name),rarity]))
   const itemId=(name       )=>{
     const id=ids.get(normalize(name))
@@ -313,25 +549,45 @@ function patchIndex(extra                      ,rarityMap                      )
     return {name,rarity:rarityMap[name]||local||''}
   }
   function options(feed                   ,s      ){
-    const entries=(feed?.aug||[]).map((name,i)=>({...augment(name),tier:feed?.tiers[i]??'–',position:i+1                    ,reason:''}))
+    const enemies=s.enemies||[],allies=s.allies||[]
+    const hints=augmentHints(s.me,enemies,allies)
+    const entries=(feed?.aug||[]).map((name,i)=>({...augment(name),tier:feed?.tiers[i]??'–',position:i+1                    ,
+      reason:Object.hasOwn(hints,name)?hints[name]:''}))
+    const ownsWounds=s.bought.some(id=>woundIds.has(id))
+    const shown=new Set        ()
+    const blocked=(id       )=>shown.has(id)||conflict(id,s.bought)||(ownsWounds&&woundIds.has(id))
+    const matchup                                                       =[]
+    if(s.bought.length<6){
+      // Reserve at least two slots for alternatives from the champion's builds.
+      for(const counter of counters(s.me,enemies,allies,s.bought,s.damage)){
+        const id=offerId(counter.id)
+        if(!catalogItems[id]||blocked(id))continue
+        matchup.push({kind:'matchup',id,name:catalogItems[id],reason:counter.reason})
+        shown.add(id)
+        if(matchup.length===2)break
+      }
+    }
     const singles=feed&&!feed.paths.length
     const groups=singles?feed.other.map(name=>[name]):feed?.paths||[]
     const paths=groups.map(path=>{
       // The first item in a four-part row is a component.
-      const names=path.slice(-3)
-      return {names,ids:names.map(itemId),slot:0}
+      const source=path.slice(-3)
+      const ids=source.map(name=>offerId(itemId(name)))
+      const names=source.map((name,i)=>woundIds.has(ids[i])?catalogItems[ids[i]]:name)
+      return {names,ids,slot:0}
     })
-    const choices=opChoices(paths,s.bought,conflict).map(c=>({...c,
-      reason:singles?'Item #'+(c.index+1):'Build #'+(c.index+1)+' · Core item '+c.position}))
+    const core=opChoices(paths,s.bought,blocked).map(c=>({...c,kind:'core'         ,
+      reason:woundIds.has(c.id)?'Anti-heal component':singles?'Item #'+(c.index+1):'Build #'+(c.index+1)+' · Core item '+c.position}))
+    const choices=[...matchup,...core].slice(0,4)
     const situational                                          =[]
     if(s.bought.length<6){
       // Only suppress the visible choices. A later core item can still be an alternative.
-      const excluded=new Set([...components,...choices.map(c=>c.id)])
+      for(const c of choices)shown.add(c.id)
       for(const [i,name] of (feed?.situational||[]).entries()){
-        const id=itemId(name)
-        if(excluded.has(id)||conflict(id,s.bought))continue
-        excluded.add(id)
-        situational.push({id,name,position:i+1})
+        const id=offerId(itemId(name))
+        if(blocked(id)||(components.includes(id)&&!woundIds.has(id)))continue
+        shown.add(id)
+        situational.push({id,name:woundIds.has(id)?catalogItems[id]:name,position:i+1})
       }
     }
     return {entries,choices,situational}
@@ -348,14 +604,14 @@ function patchIndex(extra                      ,rarityMap                      )
 
 
 
+
                          
 const {catalog}=dataset
 const champs                                       =catalog.champions.map((c    )=>({...c,alias:aliases[c.id]}))
 const champion=(id       )=>champs.find(c=>c.id===id)
-const quick=['Jinx','Lux','Yasuo','Ahri','Thresh','MissFortune']
 const rarities                      ={S:'Silver',G:'Gold',P:'Prismatic'}
 const key='mayhem-builder.v1'
-let mobilePanel='augments'
+let stage='augments',teamOpen=false,fitOnly=false
 let showAllItems=false
 let state=empty(),rarity='',light=false,saveError=false
 const el=(q       )=>document.querySelector(q)               
@@ -412,15 +668,24 @@ function restore(){
     if(!champion(s.me))return
     const unique=(a         )=>Array.isArray(a)&&new Set(a).size===a.length
     if(![s.picks,s.offers,s.bought].every(unique))return
-    if(s.picks.length>4||s.offers.length>3||s.bought.length>6||!s.bought.every((x       )=>typeof x==='string'&&/^\d{3,7}$/.test(x)))return
+    if(s.picks.length>4||s.offers.length>4||s.bought.length>6||!s.bought.every((x       )=>typeof x==='string'&&/^\d{3,7}$/.test(x)))return
     if(!unique([...s.picks,...s.offers])||![...s.picks,...s.offers].every(n=>typeof n==='string'&&n.length>0&&n.length<=110))return
-    state={me:s.me,picks:s.picks,offers:s.offers,bought:s.bought}
+    const used=new Set([s.me])
+    const team=(v        ,n       )=>Array.isArray(v)?v.filter(id=>champion(id)&&!used.has(id)&&used.add(id)).slice(0,n):[]
+    state={me:s.me,picks:s.picks,offers:s.offers,bought:s.bought,enemies:team(s.enemies,5),allies:team(s.allies,4)}
+    if(s.damage==='AD'||s.damage==='AP')state.damage=s.damage
+    stage=val.stage==='items'||(!val.stage&&s.picks.length&&!s.offers.length)?'items':'augments'
   }catch{ state=empty() }
 }
 function save(){
-  try{localStorage.setItem(key,JSON.stringify({state,rarity,light}))}catch{saveError=true}
+  try{localStorage.setItem(key,JSON.stringify({state,rarity,light,stage}))}catch{saveError=true}
 }
 const shapes                      ={
+bag:'<rect x="4" y="6.5" width="16" height="14.5" rx="3"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a6 5 0 0 1 6-4h2a6 5 0 0 1 6 4v2m-1-16a3.5 3.5 0 0 1 0 7m3 3q4 1 4 6"/>',
+  restart:'<path d="M4 5v5h5M4 10a8 8 0 1 1 1 7"/>',
+  spark:'<path d="M10 3q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v5m-2.5-2.5h5M19 17v4m-2-2h4"/>',
+
   search:'<circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
   moon:'<path d="M20.5 14A9 9 0 0 1 10 3 9 9 0 1 0 20.5 14Z"/>',
@@ -459,69 +724,116 @@ document.addEventListener('load',e=>{if(e.target instanceof HTMLImageElement)e.t
 document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)e.target.remove()},true)
 const btn=(action       ,content       ,label='',cls='')=>'<button type="button" class="'+cls+'" data-do="'+esc(action)+'"'+(label?' aria-label="'+esc(label)+'" title="'+esc(label)+'"':'')+'>'+content+'</button>'
 const textBtn=(action       ,v       )=>btn(action,v,'','textbtn')
-const isOld=(d       )=>Date.now()-Date.parse(d)>14*86400000
-function bar(){
-  return '<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 34 32" fill="currentColor"><path d="M0 21 12 2h8L8 21zm7 9L25 2h8L15 30zm13 0 12-19v12l-4 7z"/></svg>Mayhem Builder</div><div class="row">'+btn('info','Patch '+catalog.patch+icon('info'),'Data and sources','patch')+'<i></i>'+btn('theme',icon(light?'moon':'sun'),light?'Dark mode':'Light mode','iconbtn')+'</div></header>'
-}
-function field(kind       ,placeholder       ,large=false){
-  return '<div class="lookup '+(large?'large':'')+'"><label>'+icon('search')+'<input autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+kind+'-list" data-find="'+kind+'" aria-label="'+placeholder+'" placeholder="'+placeholder+'">'+(large?'<kbd>/</kbd>':'')+'</label><div class="results" id="'+kind+'-list" role="listbox" hidden></div></div>'
+function field(kind       ,placeholder       ){
+  const main=kind==='me'
+  const suffix=main?btn('submit-me',icon('enter'),'Choose first match','go'):kind==='offers'?'<kbd>/</kbd>':''
+  return '<div class="lookup '+(main?'large':'')+'"><div class="inputwrap">'+icon('search')+'<input autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+kind+'-list" data-find="'+kind+'" aria-label="'+placeholder+'" placeholder="'+placeholder+'">'+suffix+'</div><div class="results" id="'+kind+'-list" role="listbox" hidden></div></div>'
 }
 function home(){
-  return '<main class="start"><section><h1>Choose your champion</h1><p>Item builds and augment picks for ARAM Mayhem</p>'+field('me','Search champions',true)+'<div class="spread shortcuts"><strong>Quick picks</strong>'+textBtn('all','All champions '+icon('right'))+'</div><div class="quick">'+quick.map(id=>btn('me:'+id,portrait(id)+'<span>'+champion(id)?.name+'</span>')).join('')+'</div></section></main>'
+  return '<main class="start"><section><h1>What champion are you playing?</h1>'+field('me','Search champions')+'</section></main>'
 }
-function dashboard(){
+function playerBar(){
   const s=state
-  const feed=loadFeed(s.me)
-  const source=patch.options(feed,s)
-  const choices=source.choices
-  const comparing=s.offers.length>0,full=s.picks.length>=4
+  const tabs=['augments','items'].map((tab,i)=>btn('stage:'+tab,icon(i?'bag':'spark')+(i?'Items':'Augments'),'','stage '+(stage===tab?'chosen':''))).join('')
+  return '<header><div class="frame">'+
+    '<div class="identity">'+portrait(s.me)+'<strong>'+esc(champion(s.me) .name)+'</strong></div>'+
+    '<nav aria-label="Match steps">'+tabs+'</nav><div class="tools">'+
+    btn('info',icon('info'),'Data and sources','iconbtn')+btn('theme',icon(light?'moon':'sun'),light?'Dark mode':'Light mode','iconbtn')+
+    btn('reset',icon('restart')+'New game','','outline')+'</div></div></header>'
+}
+function teamSection(kind                   ){
+  const opponents=kind==='enemies',members=state[kind],limit=opponents?5:4
+  return '<div class="squad '+kind+'"><div class="spread"><h3>'+(opponents?'Enemy team':'Your team')+'</h3><span class="count">'+(members.length+(opponents?0:1))+' / 5</span></div>'+
+    (members.length?'<div class="roster">'+members.map(id=>btn('drop-'+kind+':'+id,portrait(id)+icon('close'),'Remove '+champion(id) .name,'member')).join('')+'</div>':'')+
+    (members.length<limit?field(kind,opponents?'Add enemy':'Add teammate'):'')+'</div>'
+}
+function teamBox(){
+  const count=state.enemies.length+state.allies.length
+  const damage=stage==='items'&&state.enemies.length?'<div class="spread dmg"><h3>Build</h3><div class="tabs">'+['','AD','AP'].map(d=>btn('damage:'+d,d||'Auto ('+buildDamage(state.me,state.bought)+')','','tab '+((state.damage||'')===d?'active':''))).join('')+'</div></div>':''
+  return '<section class="teams panel '+(teamOpen?'open':'')+'"><div class="spread section-title"><h2>Team comps</h2><span class="count">'+(count?count+' added':'Optional')+'</span></div>'+
+    '<button type="button" data-do="teams" class="mobile-team" aria-expanded="'+teamOpen+'">'+icon('users')+'Team comps <span>'+(count?count+' added':'Optional')+'</span>'+icon('down')+'</button>'+
+    '<div class="team-fields">'+teamSection('enemies')+teamSection('allies')+damage+'</div></section>'
+}
+function picksView(){
+  return state.picks.map(n=>btn('drop-picks:'+n,augmentIcon(n)+'<span>'+esc(n)+'</span>'+icon('close'),'Remove '+n,'chip picked')).join('')
+}
+function inventoryView(){
+  return state.bought.map(id=>btn('drop-bought:'+id,portrait(id,true)+icon('close'),'Undo purchase of '+(items[id]||id),'member owned')).join('')
+}
+function loadout(){
+  const s=state
+  if((!s.picks.length&&(!s.bought.length||stage==='items'))||(s.picks.length===4&&stage==='augments'))return ''
+  return '<section class="panel loadout">'+
+    (s.picks.length?'<div class="spread"><h3>Picked augments</h3><span class="count">'+s.picks.length+' / 4</span></div><div class="chips">'+picksView()+'</div>':'')+
+    (s.bought.length&&stage==='augments'?'<div class="spread"><h3>Inventory</h3><span class="count">'+s.bought.length+' / 6</span></div><div class="roster">'+inventoryView()+'</div>':'')+'</section>'
+}
+                                                 
+function augmentsView(source            ){
+  const s=state,comparing=!!s.offers.length,full=s.picks.length>=4
   const pool=source.entries.filter(a=>!s.picks.includes(a.name))
   const results=pool.filter(a=>comparing?s.offers.includes(a.name):!rarity||rarity===a.rarity)
   if(comparing)for(const name of s.offers)if(!results.some(a=>a.name===name)){
-    results.push({...patch.augment(name),tier:'–',reason:'Unlisted for this champion',position:undefined})
+    results.push({...patch.augment(name),tier:'-',reason:'Unlisted for this champion',position:undefined})
   }
-  const selected=s.picks.map(n=>btn('drop-picks:'+n,augmentIcon(n)+esc(n)+icon('close'),'Remove '+n,'chip picked')).join('')
-  const shown=results.map(a=>{
-    const position='position' in a&&typeof a.position==='number'?a.position:undefined
-    const pick=full?'':btn('pick:'+a.name,'Pick','Pick '+a.name,'pick')
+  // Keep the original grade and rank visible. Team fit only breaks ties within a grade.
+  const order=(tier       )=>'SABCDE'.includes(tier)?'SABCDE'.indexOf(tier):6
+  results.sort((a,b)=>order(a.tier)-order(b.tier)||Number(!!b.reason)-Number(!!a.reason))
+  const eligible=(a                       )=>a.reason&&['S','A','B'].includes(a.tier)
+  const visible=fitOnly&&!comparing&&results.some(eligible)?results.filter(eligible):results
+  const rows=visible.map(a=>{
+    const fit=a.position&&a.reason
+    const hint=a.reason?'<small class="'+(fit?'fit':'')+'">'+(fit?icon('users'):'')+esc(a.reason)+'</small>':''
+    const action=full?'':btn('pick:'+a.name,'Pick'+icon('right'),'Pick '+a.name,'pick')
     const remove=comparing?btn('drop-offers:'+a.name,icon('close'),'Remove offer '+a.name,'iconbtn'):''
-    return '<div class="augrow">'+augmentBadge(a.tier,position)+augmentIcon(a.name)+
-      '<div class="copy"><strong>'+esc(a.name)+'</strong>'+
-      (a.reason?'<small>'+esc(a.reason)+'</small>':'')+
-      '</div><div class="row">'+pick+remove+'</div></div>'
+    return '<div class="augrow">'+augmentBadge(a.tier,a.position)+augmentIcon(a.name)+'<div class="copy"><strong>'+esc(a.name)+'</strong>'+hint+'</div>'+action+remove+'</div>'
   }).join('')
-
-  const inventory=s.bought.map(id=>btn('drop-bought:'+id,portrait(id,true)+esc(items[id]||'Item '+id)+icon('close'),'Undo purchase of '+(items[id]||id),'chip owned')).join('')
-  const list=choices.map(({id,reason})=>
-    btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small>'+esc(reason)+'</small></span><span class="pick">Mark bought</span>','Mark purchased '+items[id],'itemrow')
-  ).join('')
-  const feedback='No verified Mayhem results here.'
-  const sourceTags=sourceLink('augments','OP.GG augments')
-  const situational=situationalItems(source.situational)
-  const itemTags=!feed?'':situational+sourceBuilds(feed)+'<div class="item-sources">'+
-    (feed.itemPage==='build'?sourceLink('build','OP.GG builds'):'')+
-    (feed.itemPage==='items'||situational?sourceLink('items','OP.GG items'):'')+'</div>'
-  return '<main class="board"><div class="overview spread"><div class="row player">'+portrait(s.me)+'<h1>'+esc(champion(s.me) .name)+'</h1></div>'+btn('reset','New game','','outline')+'</div>'+
-    '<nav aria-label="Recommendations">'+btn('mobile:augments','Augments','','tab '+(mobilePanel==='augments'?'active':''))+btn('mobile:items','Items','','tab '+(mobilePanel==='items'?'active':''))+'</nav>'+
-    '<div class="cols '+mobilePanel+'"><section class="panel"><div class="spread"><h2>Augments</h2><span class="sub" title="Grades and positions in the full OP.GG list">OP.GG tiers</span><span class="sub">'+(full?'4 picked':'Pick '+(s.picks.length+1)+' of 4')+'</span></div>'+
-    (selected?'<div class="chips">'+selected+'</div>':'')+
-    (!full&&s.offers.length<3?field('offers',comparing?'Add another offer':'Compare up to 3 offers'):'')+
-    (comparing?'<div class="spread filter"><strong>Comparing '+s.offers.length+' of 3</strong>'+textBtn('clear','Clear')+'</div>':'<div class="filter">'+['','S','G','P'].map(r=>btn('filter:'+r,rarities[r]||'All','','tab '+(rarity===r?'active':''))).join('')+'</div>')+
-    (shown?'<div class="auglist" tabindex="0" aria-label="Ranked augments">'+shown+'</div>'+sourceTags:sourceEmpty('augments',pool.length?'No entries for this rarity.':feedback))+'</section>'+
-    '<section class="panel"><div class="spread"><h2>'+(s.bought.length===6?'Your items':'Next item options')+'</h2>'+(s.bought.length<6?textBtn('bought',icon('plus')+' Add purchase'):'<span>Complete</span>')+'</div><div class="style"><span>OP.GG '+(feed?.paths.length?'core builds':'item list')+'</span>'+'<span class="sub">'+s.bought.length+' / 6 bought</span></div>'+(inventory?'<div class="chips">'+inventory+'</div>':'')+(list||s.bought.length===6?list+itemTags:feed?'<p class="sub">No more matching items in this list.</p>'+itemTags:sourceEmpty('items',feedback))+'</section></div></main>'
+  const filter=comparing?'<div class="spread comparison"><strong>Comparing '+s.offers.length+' of 4</strong>'+textBtn('clear','Clear offers')+'</div>':
+    '<div class="spread filter"><div class="tabs">'+['','S','G','P'].map(r=>btn('filter:'+r,rarities[r]||'All','','tab '+(rarity===r?'active':''))).join('')+'</div>'+sourceLink('augments','OP.GG')+'</div>'
+  const fits=results.filter(eligible)
+  const title=full?'Augments picked':comparing?'Choose an offer':'Pick an augment'
+  const tip=results.length>=3&&results.length===s.offers.length&&comparing&&results.some(a=>a.position)&&results.every(a=>['C','D','E'].includes(a.tier))?'<p class="reroll">Only lower tiers here. Consider a reroll if you have one.</p>':''
+  return '<div class="spread heading"><h1>'+title+'</h1><span class="round">'+(full?'4 picked':'Pick '+(s.picks.length+1)+' of 4')+'</span></div>'+
+    (full?'<div class="chips">'+picksView()+'</div>'+btn('stage:items','Go to items'+icon('right'),'','primary'):(
+    (s.offers.length<4?field('offers',comparing?'Add another offer':'Search or compare up to 4 offers'):'')+
+    filter+tip+
+    (fits.length&&!comparing?'<div class="spread fitbar">'+btn('fit',icon('users')+(fitOnly?'Show all tiers':'Team fits ('+fits.length+')'),'','fit-link '+(fitOnly?'on':''))+'<small>OP.GG tiers unchanged</small></div>':'')+
+    (rows?'<div class="auglist" tabindex="0" aria-label="Ranked augments">'+rows+'</div>':sourceEmpty('augments',pool.length?'No entries for this rarity.':'No ranked augments available.'))))
+}
+function itemView(source            ,feed                   ){
+  const n=state.bought.length
+  const title=n===6?'Build complete':n?'Next item':'First item'
+  const heading='<div class="spread heading"><h1>'+title+'</h1>'+(n===6?'':textBtn('bought',icon('plus')+' Add purchase'))+'</div>'
+  const bag=n?'<div class="inventory spread"><div class="roster">'+inventoryView()+'</div><span class="count">'+n+' / 6</span></div>':''
+  const list=source.choices.map(({id,kind,reason},i)=>{
+    const label=kind==='matchup'?'Matchup':reason.includes('component')?'Component':'OP.GG'
+    return btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small><b>'+label+'</b> · '+esc(reason==='Anti-heal component'?'Reduce healing':reason)+'</small></span><span class="pick">'+icon('plus')+'<span> Bought</span></span>','Mark purchased '+items[id],'itemrow '+(i===0?'first ':'')+kind)
+  }).join('')
+  const links=feed?sourceBuilds(feed)+'<div class="item-sources">'+(feed.itemPage==='build'?sourceLink('build','OP.GG builds'):'')+sourceLink('items','OP.GG items')+'</div>':''
+  return heading+bag+(n<6?list||'<p class="notice">No more matching core items.</p>':'')+situationalItems(source.situational)+links
+}
+function dashboard(){
+  const feed=loadFeed(state.me),source=patch.options(feed,state)
+  const aug=stage==='augments'
+  const change=aug?btn('stage:items','Skip to items'+icon('right'),'','forward'):btn('stage:augments',icon('spark')+(state.picks.length===4?'View augments':'Next augment')+icon('right'),'','forward next')
+  return playerBar()+'<main class="frame game"><section class="main-view">'+
+    (aug?augmentsView(source):itemView(source,feed))+'</section>'+teamBox()+
+    '<aside>'+change+loadout()+'<div class="foot">'+textBtn('info','Mayhem Builder · Patch '+catalog.patch)+
+    (saveError?' · Storage unavailable':'')+'</div></aside></main>'
 }
 function render(){
   save()
   document.documentElement.classList.toggle('light',light)
-  app.innerHTML=bar()+(state.me?dashboard():home())+'<footer>'+textBtn('info','Data & sources')+'<a href="https://op.gg/lol/modes/aram-mayhem" target="_blank" rel="noopener noreferrer">OP.GG ↗</a>'+(saveError?' · Storage unavailable':'')+'</footer>'
+  app.innerHTML=state.me?dashboard():home()
+  if(!state.me&&!matchMedia('(pointer: coarse)').matches)focusSearch()
 }
+
 function dialog(title       ,content       ){
   modal.innerHTML='<div class="spread"><h2 id="modal-title">'+title+'</h2>'+btn('close',icon('close'),'Close','iconbtn')+'</div>'+content
   if(!modal.open)modal.showModal()
   modal.querySelector('input')?.focus()
 }
 function info(){
-  dialog('Data & sources','<div class="details">'+(collection?'<p>OP.GG ARAM Mayhem · '+collection.patch+' · '+collection.collected+' · '+collection.count+' champions. Augments checked '+esc(collection.augmentsChecked||collection.collected)+'. Augment letters are OP.GG tiers. The number below each letter shows its position in the full list for that champion, even when filtered. Unlisted offers have no grade. Rarity filters use OP.GG, ARAM Zone and game data.</p><p>Item options follow OP.GG’s build order, skipping purchased and conflicting items. Build numbers refer to the list under Core builds. When no builds are available, item numbers refer to OP.GG’s item list.</p><p>Situational items are additional options from the champion’s OP.GG Items table, shown in source order. Checked '+esc(collection.situationalChecked||collection.collected)+'. Components, purchases, conflicts and items already shown above are skipped.</p>':'<p>No OP.GG data available.</p>')+(collection&&isOld(collection.collected)?'<p>Check for patch changes.</p>':'')+'<p>Your match stays in this browser. Champion and item icons come from Riot Data Dragon and CommunityDragon. Augment icons come from OP.GG and Riot game assets via CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
+  dialog('Data & sources','<div class="details"><p>OP.GG ARAM Mayhem · Patch '+esc(collection.patch)+' · '+collection.count+' champions. Augments and items checked '+esc(collection.augmentsChecked||collection.collected)+'.</p><p>Letters and ranks come from OP.GG. Team comps highlight useful interactions and move matching augments up within their tier. Reroll prompts appear for C–E offers only. Rarity filters use OP.GG, ARAM Zone and game data.</p><p>Matchup tips use champion abilities and your purchases. Auto infers AD or AP from purchases, using the champion’s usual damage type to break ties. Change Build in Team comps to override it. Enemy builds are not tracked. OP.GG alternatives follow the saved builds and item lists. Anti-heal suggestions prioritize components. Open Core builds for the original paths.</p><p>Your match stays in this browser. Artwork from Riot Data Dragon, CommunityDragon and OP.GG.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
 }
 
 function closeList(input                 ){
@@ -533,65 +845,101 @@ function closeList(input                 ){
 function show(input                 ){
   const kind=input.dataset.find ,q=input.value
   const list=input.closest('.lookup') .querySelector('.results')               
-  if(!q&&['me','offers'].includes(kind))return closeList(input)
+  if(!q&&kind!=='bought')return closeList(input)
   const {me,picks,offers,bought}=state
   const choices=kind==='offers'?offerCatalog().filter(name=>![...picks,...offers].includes(name)).map(name=>({id:name,name})):
     kind==='bought'?Object.entries(items).filter(([id])=>!conflict(id,bought)&&!(me==='Cassiopeia'&&['3020','3006','3008','3009','3158','3111','3047'].includes(id))).map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name)):
-    champs
-  const found=search(choices,q).slice(0,kind==='me'||kind==='offers'?7:200)
-  list.innerHTML=found.map((o,i)=>'<button role="option" type="button" id="'+kind+i+'" aria-selected="'+(i===0)+'" tabindex="-1" data-do="'+esc(kind+':'+o.id)+'">'+(kind==='offers'?augmentIcon(o.name):portrait(o.id,kind==='bought'))+esc(o.name)+icon('enter')+'</button>').join('')||'<p class="none">'+(kind==='offers'?'No match in the reviewed augments.':'No matching results.')+'</p>'
+    kind==='me'?champs:champs.filter(c=>![me,...state.enemies,...state.allies].includes(c.id))
+  const feed=kind==='offers'?loadFeed(me):undefined
+  const offerRank=(name       )=>{const i=feed?.aug.indexOf(name)??-1;return feed&&i>=0?augmentBadge(feed.tiers[i],i+1):''}
+  const found=search(choices,q).slice(0,kind==='bought'?200:6)
+  list.innerHTML=found.map((o,i)=>'<button role="option" type="button" id="'+kind+i+'" aria-selected="'+(i===0)+'" tabindex="-1" data-do="'+esc(kind+':'+o.id)+'">'+(kind==='offers'?augmentIcon(o.name):portrait(o.id,kind==='bought'))+esc(o.name)+(feed?offerRank(o.name):'')+icon('enter')+'</button>').join('')||'<p class="none">'+(kind==='offers'?'No match in the reviewed augments.':'No matching results.')+'</p>'
   list.hidden=false
   list.scrollTop=0
   input.setAttribute('aria-expanded','true')
   if(found.length)input.setAttribute('aria-activedescendant',kind+'0')
   else input.removeAttribute('aria-activedescendant')
 }
-function focusSearch(){(document.querySelector('dialog[open] input, main input[data-find]')                         )?.focus()}
+function focusSearch(kind=''){
+  const q=kind?'input[data-find="'+kind+'"]':'dialog[open] input, .start input, .main-view input'
+  const input=document.querySelector                  (q)
+  input?.focus({preventScroll:true})
+}
+function chooseStage(tab       ){
+  stage=tab==='items'?'items':'augments'
+  showAllItems=false
+  teamOpen=false
+}
 document.addEventListener('click',e=>{
-  const t=e.target               
-  const b=t.closest('button')                     
+  const b=(e.target               ).closest('button[data-do]')                     
   if(!b)return
   const [action,...parts]=b.dataset.do .split(':'),id=parts.join(':')
   const s=state
+  if(action==='submit-me'){
+    const best=document.querySelector                   ('#me-list:not([hidden]) [aria-selected=true]')
+    return best?best.click():focusSearch('me')
+  }
   if(action==='info')return info()
   if(action==='close')return modal.close()
-  if(!id&&['all','bought'].includes(action)){
-    const title                      ={all:'All champions',bought:'Add purchase'}
-    return dialog(title[action],field(action,action==='bought'?'Search items':'Search champions'))
-  }
-  if(action==='reset'&&(s.picks.length||s.bought.length||s.offers.length)){
-    return dialog('Start a new game?','<p>This clears the current picks, offers and items.</p><div class="actions">'+btn('close','Cancel','','outline')+btn('confirm','New game','','pick')+'</div>')
+  if(action==='bought'&&!id)return dialog('Add purchase',field('bought','Search items'))
+  if(action==='reset'&&(s.picks.length||s.bought.length||s.offers.length||s.allies.length||s.enemies.length)){
+    return dialog('Start a new game?','<p>This clears your teams, picks and purchases.</p><div class="actions">'+btn('close','Cancel','','outline')+btn('confirm','New game','','primary')+'</div>')
   }
   if(modal.open)modal.close()
-  if(action==='reset'||action==='confirm'){state=empty();rarity='';showAllItems=false}
+  let focus=''
+  if(action==='reset'||action==='confirm'||action==='me'){
+    state=empty()
+    if(action==='me'&&champion(id))state.me=id
+    chooseStage('augments')
+    fitOnly=false
+    rarity=''
+  }
+  if(action==='damage')s.damage=id==='AD'||id==='AP'?id:undefined
+  if(action==='teams')teamOpen=!teamOpen
+  if(action==='stage')chooseStage(id)
   if(action==='toggle-items')showAllItems=!showAllItems
   if(action==='theme')light=!light
-  if(action==='mobile')mobilePanel=id
-  if(action==='reset'||action==='confirm')mobilePanel='augments'
-  if(action==='me'||action==='all'){state={...empty(),me:id};rarity=''}
-  if(action==='filter')rarity=id
-  if(action==='clear')s.offers=[]
-  if(action==='offers')s.offers.push(id)
-  if(action==='pick'){s.picks.push(id);s.offers=[];rarity=''}
+  if(action==='filter'){rarity=id;fitOnly=false}
+  if(action==='fit')fitOnly=!fitOnly
+  if(action==='clear'){s.offers=[];fitOnly=false}
+  if(action==='enemies'||action==='allies'){
+    const max=action==='enemies'?5:4
+    if(s[action].length<max&&champion(id)&&![s.me,...s.enemies,...s.allies].includes(id))s[action].push(id)
+    focus=s[action].length<max?action:action==='enemies'?'allies':''
+    fitOnly=false
+  }
+  if(action==='offers'&&s.offers.length<4&&!s.offers.includes(id)){
+    s.offers.push(id)
+    fitOnly=false
+    if(s.offers.length<4)focus='offers'
+  }
+  if(action==='pick'&&s.picks.length<4&&!s.picks.includes(id)){
+    s.picks.push(id)
+    s.offers=[]
+    rarity=''
+    fitOnly=false
+    chooseStage('items')
+  }
   if((action==='buy'||action==='bought')&&s.bought.length<6&&!conflict(id,s.bought))s.bought.push(id)
   if(action.startsWith('drop-')){
-    const k=action.slice(5)                             
+    const k=action.slice(5)                                                
     s[k]=s[k].filter(v=>v!==id)
+    fitOnly=false
+    if(k==='picks')chooseStage('augments')
   }
   render()
-
-  if(action==='offers'&&state.offers.length<3)focusSearch()
-  if(action==='me'||action==='all'||!state.me)window.scrollTo(0,0)
-  if(action==='mobile')el('nav .active').focus({preventScroll:true})
-  if(action==='toggle-items')el('[data-do="toggle-items"]').focus({preventScroll:true})
+  if(focus)focusSearch(focus)
+  if(['me','pick','stage','confirm','buy','bought','drop-picks'].includes(action)||!state.me)window.scrollTo(0,0)
+  if(action==='toggle-items')el('[data-do="toggle-items"]')?.focus({preventScroll:true})
 })
+
 for(const event of ['input','focusin'])document.addEventListener(event,e=>{
   const t=e.target                    
   if(t.dataset?.find)show(t)
 })
 document.addEventListener('pointerdown',e=>{
   const t=e.target               
-  if(!t.closest('.lookup'))app.querySelectorAll                  ('input[data-find]').forEach(closeList)
+  document.querySelectorAll                  ('input[data-find]').forEach(input=>{if(input.closest('.lookup')!==t.closest('.lookup'))closeList(input)})
   if(t===modal){
     const r=modal.getBoundingClientRect()
     if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
@@ -599,15 +947,20 @@ document.addEventListener('pointerdown',e=>{
 })
 document.addEventListener('keydown',e=>{
   const t=e.target                    
+  if(e.key==='/'&&state.me&&!modal.open&&t.dataset.find!=='offers'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    e.preventDefault()
+    if(stage==='items')chooseStage('augments')
+    render();focusSearch();return
+  }
   if(!t.dataset.find){
-    if(!modal.open&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='/'||(!state.me&&/^[a-z]$/i.test(e.key)))){
+    if(!modal.open&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='/'||((!state.me||stage==='augments')&&/^[a-z]$/i.test(e.key)))){
       if(e.key==='/')e.preventDefault()
-      if(state.me&&mobilePanel==='items'&&matchMedia('(max-width:840px)').matches){mobilePanel='augments';render()}
       focusSearch()
     }
     return
   }
   const list=t.closest('.lookup') .querySelector('.results')               
+  if(e.isComposing)return
   if(e.key==='Escape'&&!modal.open){t.value='';closeList(t);t.blur();return}
   if(e.key==='Tab')closeList(t)
   if(list.hidden)return
