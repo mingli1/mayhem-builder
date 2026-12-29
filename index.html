@@ -1924,6 +1924,200 @@ function patchIndex(extra                      ,rarityMap                      ,
 }
 
 ;
+
+
+// Order by how specifically a player can respond. One line per play, even
+// when multiple opponents share the same vulnerability. @ names the targets.
+                                                                                              
+const tipMatchups             =[]
+function matchupPlay(players       ,targets                   ,advice       ,needsR=false,min=1){
+  tipMatchups.push({players:players.split(' '),targets:typeof targets==='string'?new Set(targets.split(' ')):targets,advice,needsR,min})
+}
+
+matchupPlay('Anivia','Nunu Sion','Wall off the charge from @ before it reaches your team.')
+matchupPlay('Ornn','Anivia JarvanIV Taliyah Trundle Yorick','Use E to break the wall from @ and reopen your team’s escape route.')
+matchupPlay('Trundle','Rammus','Cast R during Rammus W so he loses even more armor once his W ends.',true)
+matchupPlay('Trundle','Leona Sejuani','Cast R during the defensive buff from @. Ping your team to focus that target.',true)
+matchupPlay('Mordekaiser','Illaoi','After Illaoi lands R, take her into your realm to leave her tentacles behind.',true)
+matchupPlay('Illaoi','Mordekaiser','Wait out Mordekaiser’s R before committing your tentacles to a fight.',true)
+matchupPlay('Sylas','Malphite Amumu Kennen','Steal R from @ before the fight so your team can start on a group.',true)
+matchupPlay('Sylas','Alistar','Steal Alistar’s R to soak the first burst while your team closes in.',true)
+matchupPlay('Sylas','Ashe Sejuani Varus','Borrow R from @ to start a pick from outside melee range.',true)
+matchupPlay('Vayne Poppy','Anivia JarvanIV Taliyah Trundle','Use the terrain created by @ as a wall for your E stun.')
+matchupPlay('Qiyana','Anivia JarvanIV Taliyah','Use the wall from @ to extend your R stun into their team.',true)
+matchupPlay('Braum Yasuo Samira Mel','MissFortune','Stand between Miss Fortune and your carries to block her opening R waves.')
+matchupPlay('Yasuo','Ornn','Wind Wall the incoming ram before Ornn can send it back through your team.')
+matchupPlay('Yasuo','Renata Seraphine Nami','Save Wind Wall for the teamwide R from @. Cast across the lane.')
+matchupPlay('Braum Samira Mel','Ashe Jinx Ezreal','Cover low allies by intercepting the long-range R from @.')
+matchupPlay('Caitlyn','Yone','Trap Yone’s return point when he uses E so allies can catch him on the way back.')
+matchupPlay('Caitlyn','Zoe','Trap Zoe’s starting spot as she portals forward. Ping where she’ll return.')
+matchupPlay('Caitlyn','TwistedFate','Trap the center of Twisted Fate’s arrival marker to punish his flank.')
+matchupPlay('Caitlyn','Zilean','Put a trap under the ally Zilean is reviving so your team can finish the pick.')
+matchupPlay('Fiora','Veigar','Parry the cage edge toward Veigar to turn his stun into a pick for your team.')
+matchupPlay('Shen','TwistedFate','Cover the Gold Card target with W before the card lands.')
+matchupPlay('Graves','Jhin','Drop Smoke Screen on Jhin as he channels R to deny his view of your team.')
+matchupPlay('Malzahar Lissandra','MasterYi','Hold R until Master Yi reappears from Q, then pin him down for allies.',true)
+matchupPlay('Lulu','MasterYi','Polymorph Master Yi as he exits Q to deny his first reset.')
+matchupPlay('Zilean','Pyke','Watch the lowest ally and ult before Pyke can chain executions.',true)
+matchupPlay('Kayle Zilean','Karthus','Check ally health when Karthus starts R and ult the teammate at risk.',true)
+matchupPlay('Kayle Zilean','Zed','Save R for the Death Mark target so Zed’s delayed burst can’t finish them.',true)
+matchupPlay('Malzahar Warwick','Gangplank Alistar Olaf','Force out the CC escape from @ before committing your R.',true)
+matchupPlay('Garen Darius Pyke Chogath Urgot','Kindred','Hold your finisher until Kindred’s circle expires or your target leaves it.',true)
+matchupPlay('LeeSin Tristana Gragas','Kindred','Use R to knock a low enemy out of Kindred’s circle so allies can finish them.',true)
+matchupPlay('Alistar','Kindred','Headbutt a low enemy out of Kindred’s circle toward your team.')
+matchupPlay('Kindred','LeeSin Gragas Tristana Alistar','Bait the knockback from @ before your team commits to fighting in your R.',true)
+matchupPlay('Alistar','Kennen Fiddlesticks','Headbutt @ away from your carries as soon as the area damage starts.')
+matchupPlay('Janna','Kennen Fiddlesticks','Knock @ away with R as they land. Keep your carries outside their damage.',true)
+matchupPlay('Gangplank','Malzahar Warwick Skarner','Hold W for the suppression from @ so your allies can turn the fight.')
+matchupPlay('Milio','Malzahar Warwick','Knock @ away with Q to end the suppression on your teammate.')
+matchupPlay('Rell','Morgana','Pierce Morgana’s Black Shield with Q so allies can follow with crowd control.')
+matchupPlay('Blitzcrank','Morgana','Get in close and strip Morgana’s Black Shield with R before using E.',true)
+matchupPlay('Rell','Sett Mordekaiser TahmKench','Save Q for the big shield from @ so your team can finish the kill.')
+matchupPlay('Renekton','Sett Mordekaiser TahmKench','Save empowered W to break the shield from @ before your team bursts.')
+matchupPlay('Blitzcrank','Sett Mordekaiser TahmKench','Wait for the shield from @, then break it with R before allies burst.',true)
+matchupPlay('Poppy','Rengar Khazix Zac Tristana Leona Rakan Irelia','Stay next to your carry and use W to stop the dive from @.')
+matchupPlay('Janna','Leona Zac Rakan Alistar','Release Q into the dash from @ before it reaches your backline.')
+matchupPlay('Thresh','Leona Zac Rakan Tristana','Flay @ mid-dash to stop the engage before it reaches your carry.')
+matchupPlay('Taliyah','Kalista Yasuo Irelia Riven','Put E across the path of @ to punish repeated dashes near your carry.')
+matchupPlay('Cassiopeia Singed','Katarina Leblanc Ezreal Kassadin Zed','Ground @ at the landing spot to deny an immediate escape.')
+matchupPlay('Jax Nilah','Twitch','Save your dodge for Twitch’s opening volley so you can keep hitting as he fires.')
+matchupPlay('Teemo','Twitch Vayne Draven KogMaw MasterYi','Blind @ when they commit to attacking your carry to buy a firing window.')
+matchupPlay('Nasus','MasterYi','Wither won’t slow Master Yi during Highlander. Save it for another attacker.')
+matchupPlay('Azir','Kennen Fiddlesticks Rengar','Keep R to push @ away from your backline once they commit.',true)
+matchupPlay('Tristana Ezreal','Blitzcrank Thresh Nautilus','Start your escape just before a hook from @ lands to buffer the pull.')
+matchupPlay('Sivir Nocturne','Ashe Blitzcrank Thresh Nautilus','Save spell shield for the catch from @ so your team can keep pushing.')
+matchupPlay('Heimerdinger','Blitzcrank Thresh Nautilus Pyke','Place a turret between @ and your carry as your last minion falls.')
+matchupPlay('Ivern','Blitzcrank Thresh Nautilus Pyke','Move Daisy between @ and your carry to intercept a hook.',true)
+matchupPlay('Neeko MonkeyKing','Blitzcrank Thresh Nautilus Pyke','Block a hook from @ with your clone as the wave dies.')
+matchupPlay('Shaco','Blitzcrank Thresh Nautilus Pyke','Send your clone ahead of your carry to absorb a hook from @.',true)
+matchupPlay('Trundle','Sion','Pillar the path of Sion’s charge so he crashes before reaching your carries.')
+matchupPlay('Renata','MasterYi Twitch Jinx KogMaw','Catch @ with R while their attack speed is high and their team is nearby.',true)
+matchupPlay('Morgana','Vi Nautilus','Black Shield the ally marked by @ just before the knockup lands.')
+matchupPlay('Yorick','Darius Garen Nasus Sett Udyr','Cage @ as they run at your backline so your carry can keep firing.')
+matchupPlay('Lillia','Darius Garen Sett','Keep @ at the edge of Q and lead the chase away from your carry.')
+matchupPlay('Gwen','MissFortune Jhin Twitch Xerath','Fight at the edge of your mist to keep attacking through long-range fire from @.')
+
+// Pair reliable interrupts with channels. Roots alone do not interrupt them.
+const tipChannels='Katarina MissFortune Samira Nunu Velkoz Jhin Xerath Malzahar Warwick'
+const tipStops                      ={
+  Soraka:'E silence',Garen:'Q silence',Chogath:'W silence',Kassadin:'Q',Viktor:'initial R cast',
+  Alistar:'Q knockup',Anivia:'wall displacement',Thresh:'Flay',Janna:'tornado',
+  Lulu:'polymorph',Vayne:'Condemn',Trundle:'pillar displacement',Syndra:'E knockback',
+  MonkeyKing:'R knockup',Draven:'E knockback',Gragas:'Body Slam',Blitzcrank:'E knockup',
+  Leona:'Q stun',Nautilus:'Q pull',Rammus:'taunt',Renekton:'W stun',Pantheon:'W stun',
+  Sona:'R stun',Malphite:'R knockup',Riven:'W stun',Rakan:'R charm',Shen:'taunt',
+  Vi:'Q knockback',Sylas:'second E',Hecarim:'E knockback',Rell:'Q stun',Poppy:'E push',
+  Jayce:'hammer E',Ziggs:'satchel knockback',Darius:'pull',Vex:'W fear',
+  Azir:'R knockback',Jax:'E stun',Fiddlesticks:'Q fear',
+  Lissandra:'R stun',Zac:'Q pull',Kennen:'third mark',Nami:'bubble',Renata:'Q throw',
+  Camille:'wall dive stun',Briar:'Q stun',Irelia:'E stun',Gnar:'Mega W',Elise:'Cocoon',
+  TwistedFate:'gold card',Ahri:'Charm',Seraphine:'R charm',Pyke:'E stun',Ornn:'E knockup',
+  Sejuani:'Q knockup',Maokai:'Q knockback',RekSai:'unburrow knockup',Tristana:'R knockback'
+}
+for(const [id,stop] of Object.entries(tipStops)){
+  matchupPlay(id,tipChannels,'Save your '+stop+' to interrupt @ as soon as they channel.',/\bR\b/.test(stop))
+}
+
+// Common counterplay. Group by the action, not by each individual opponent.
+matchupPlay('Blitzcrank Nautilus Thresh Pyke','DrMundo','Have an ally break Mundo’s passive before you try to pull him.')
+matchupPlay('Blitzcrank Nautilus Thresh Pyke','Sivir Nocturne','Let an ally draw out the spell shield from @ before trying to hook.')
+matchupPlay('Blitzcrank Nautilus Thresh Pyke','Amumu Kennen Neeko Malphite','Avoid pulling @ into your carries while their engage is ready.')
+matchupPlay('Caitlyn Jinx Jhin KogMaw Vayne Varus Ashe Aphelios Twitch Lucian Zeri Sivir Smolder Kalista Kaisa Xayah Tristana Draven Senna Ezreal MissFortune Yunara',
+  'Malphite Orianna Neeko','Keep a gap from your other carry so @ can’t catch both of you with one R.')
+matchupPlay('Lux Xerath Ziggs Zoe Velkoz Jayce Nidalee Varus Kaisa Corki Ezreal Hwei',
+  'Blitzcrank Thresh Nautilus Pyke','Keep a healthy minion between you and @ when stepping up to poke.')
+matchupPlay('Karthus','Soraka','Watch for Soraka’s team heal before counting on R to finish low targets.',true)
+matchupPlay('Jax MasterYi Warwick Tryndamere Irelia Viego Belveth XinZhao Trundle Yasuo Yone',
+  'Teemo','Draw out Teemo’s blind before committing to an extended auto trade.')
+matchupPlay('Rumble Hwei Ziggs Lux Brand Viktor Orianna Anivia Velkoz Xerath Zyra',
+  'Kindred','Time your area damage to hit the group as Kindred’s circle expires.')
+matchupPlay('Soraka Lulu Nami Sona Milio Janna',
+  'Karthus','Save a heal or shield for the lowest ally during Karthus R.')
+const tipBlockers='Yasuo Samira Braum Mel'
+matchupPlay('Ashe Varus Seraphine Nami Jinx Ezreal Ornn Renata Sejuani Lucian Jhin MissFortune Corki Smolder',tipBlockers,
+  'Draw out the projectile block from @ before firing R through their team.',true)
+matchupPlay('Blitzcrank Thresh Nautilus Pyke Amumu',tipBlockers,
+  'Wait out the projectile block from @ before looking for a catch with Q.')
+matchupPlay('Morgana Ahri Lux Zoe Elise Neeko Hwei Syndra TwistedFate',tipBlockers,
+  'Attack from a side angle so @ can’t screen the whole team from your catch.')
+matchupPlay('Caitlyn Jinx Twitch KogMaw Ashe Aphelios Xayah Draven Vayne Zeri Lucian Tristana Varus Sivir Kalista Kaisa MissFortune Jhin Yunara Senna',
+  'Jax Nilah','Switch targets during the dodge from @ so you keep dealing damage.')
+matchupPlay('Caitlyn Jinx Twitch KogMaw Ashe Aphelios Xayah Draven Vayne Zeri Lucian Tristana Varus Sivir Kalista Kaisa MissFortune Jhin Yunara Senna MasterYi Tryndamere Yasuo Yone Belveth',
+  'Rammus','Stop attacking Rammus during W unless your team can finish him.')
+matchupPlay('Diana Irelia Rakan Leona Zac Tristana Alistar Vi Jax Khazix Camille Renekton Gragas Riven Ambessa Akali Yasuo Ekko LeeSin Belveth MonkeyKing Samira Fizz Gnar Sylas Kalista Vayne Quinn Aatrox Zeri Fiora Graves',
+  'Poppy Taliyah','Wait for @ to spend the anti-dash zone or go around it before diving.')
+matchupPlay('Katarina Leblanc Kassadin Ezreal Zed Akali Talon Pyke Riven Fizz Yone Khazix Irelia Samira Diana Viego Rakan MasterYi',
+  'Cassiopeia Singed','Keep your escape route clear of the grounding zone from @.')
+matchupPlay('Leona Blitzcrank Thresh Morgana Nautilus Ashe Varus Veigar Lux Ahri Neeko Sejuani Pyke Amumu TwistedFate Zoe Elise Vi Skarner Malzahar Lissandra',
+  'Morgana','Threaten one target to draw Black Shield, then catch the ally Morgana left exposed.')
+matchupPlay('Katarina MissFortune Velkoz Samira Nunu Malzahar Jhin Xerath',
+  'Soraka Lulu Alistar Janna Sona Blitzcrank Leona Thresh Malphite','Track the interrupt from @ and channel R after it’s spent.',true)
+matchupPlay('Darius Chogath Pyke Urgot Garen Veigar Jhin Akshan',
+  'Zilean Kayle Tryndamere','Wait out the death protection from @ before using R to finish a kill.',true)
+matchupPlay('Katarina Viego Jinx MasterYi Khazix Tristana Samira Darius Aatrox Pyke',
+  'Renata','If Renata uses Bailout, deny the marked enemy a takedown before chasing a reset.')
+matchupPlay('Braum Janna Alistar Leona Lulu Taric Shen Maokai Thresh Rakan Rell Poppy Gragas Galio Sona Soraka Nami Nautilus Milio',
+  'Zed','Guard the spot behind the Death Mark target. Zed appears there after R.')
+matchupPlay('Jinx KogMaw Vayne Xayah Ashe Caitlyn Aphelios Lucian Draven MissFortune Jhin Zeri Sivir Tristana Twitch Kaisa Senna Kalista Varus Yunara Ezreal Smolder Akshan Corki',
+  'Nocturne','Move toward your support as darkness starts so Nocturne can’t isolate you.')
+matchupPlay('Darius Aatrox Garen Renekton Warwick Riven Tryndamere Jax Yasuo Yone Sett Fiora Irelia Gwen MasterYi Viego Udyr Olaf XinZhao',
+  'Illaoi','Leave the tentacle zone when Illaoi uses R. Re-enter together after it fades.')
+matchupPlay('Katarina Diana Kennen Fiddlesticks Rakan Rell Amumu Neeko Galio MonkeyKing XinZhao Hecarim Samira Nilah',
+  'Janna Gragas Alistar Tristana','Bait the knockback from @ before committing to the middle of their team.')
+matchupPlay('Lux Xerath Ziggs Zoe Jayce Velkoz Nidalee Varus Ezreal Corki Kaisa Hwei',
+  'Soraka Sona Yuumi Milio Nami','Focus poke on one target to overwhelm the healing from @.')
+matchupPlay('Braum Alistar Nautilus Leona Rell Malphite Amumu DrMundo Sion Ornn Chogath Maokai Rammus Shen Zac Sejuani KSante TahmKench Skarner',
+  'Sett','Stand off to the side so Sett can’t slam you into your backline.')
+
+// Broad formation advice requires separate enemies who present the same problem.
+const tipBackline='Aphelios Ashe Caitlyn Draven Jhin Jinx KogMaw MissFortune Senna Smolder Twitch Varus Vayne Xayah Yunara Zeri Anivia Annie AurelionSol Azir Brand Cassiopeia Heimerdinger Hwei Karthus Lissandra Lux Malzahar Mel Orianna Ryze Seraphine Syndra Veigar Velkoz Viktor Vladimir Xerath Ziggs Zilean Zoe Zyra'
+const tipInitiators='Aatrox Alistar Ambessa Amumu Blitzcrank Briar Camille Chogath Darius Diana DrMundo Galio Gnar Gragas Hecarim Illaoi JarvanIV Jax Kennen Kled KSante Leona Malphite Maokai Mordekaiser Nautilus Nunu Olaf Ornn Pantheon Poppy Rakan Rammus RekSai Rell Renekton Riven Sejuani Sett Shyvana Singed Sion Skarner Sylas TahmKench Udyr Urgot Vi Volibear Warwick MonkeyKing XinZhao Zaahen Zac'
+const tipFlankers='Ahri Akali Akshan Aurora Belveth Ekko Elise Evelynn Fiddlesticks Fiora Fizz Irelia Kassadin Katarina Kayn Khazix Leblanc LeeSin Locke MasterYi Naafiri Neeko Nocturne Qiyana Quinn Rengar Shaco Talon Tryndamere Vex Viego Yasuo Yone Zed'
+const tipProtectors='Bard Braum Ivern Janna Karma Kayle Kindred Lulu Milio Morgana Nami Renata Shen Sona Soraka Taric Thresh Yuumi Zilean'
+matchupPlay(tipBackline,muDive,'Stay near support when @ dive. Keep an escape for the second wave.',false,2)
+matchupPlay(tipProtectors,muDive,'Stagger your saves. @ can dive in separate waves.',false,2)
+matchupPlay(tipInitiators,muPoke,'Move up with a fresh wave. Force a fight before @ can wear your team down.',false,2)
+matchupPlay(tipFlankers,muPoke,'Approach from brush when @ use their poke on the wave.',false,2)
+matchupPlay('AurelionSol Brand Cassiopeia Karthus Morgana Orianna Rumble Anivia Smolder Swain Viktor Hwei Ziggs Zyra Singed Illaoi',
+  muBrawlers,'Against three or more melee threats, center your damage on the ally they surround.',false,3)
+matchupPlay('Gwen Kayle KogMaw Vayne Varus Kaisa Yunara Sivir Twitch Xayah Kalista Nilah Jinx Aphelios Tristana Jax Fiora',
+  muBrawlers,'With several melee threats, focus the closest one and kite back together.',false,3)
+
+// Fixed priority keeps advice stable if the same lineup is entered in a different order.
+const playsByChampion=new Map                     ()
+for(const rule of tipMatchups){
+  for(const id of rule.players){
+    if(!playsByChampion.has(id))playsByChampion.set(id,[])
+    playsByChampion.get(id) .push(rule)
+  }
+}
+
+function matchupTips(me       ,enemies         ,picks         ,limit       ){
+  const output         =[]
+  const unique=[...new Set(enemies)].filter(id=>id!==me)
+  if(!unique.length||limit<1)return output
+  const locked=picks.includes('Back To Basics')
+  const covered=new Set        ()
+  for(const rule of playsByChampion.get(me)||[]){
+    if(rule.needsR&&locked)continue
+    const hits=unique.filter(id=>rule.targets.has(id))
+    if(hits.length<rule.min)continue
+    // Avoid repeating the same opponent when a specific counter already covers them.
+    const fresh=hits.filter(id=>!covered.has(id))
+    if(!fresh.length)continue
+    const names=(rule.min>1?hits:fresh).map(muName).sort()
+    const label=names.length<3?names.join(' and '):names.length===3?
+      names.slice(0,2).join(', ')+', and '+names[2]:names.slice(0,2).join(', ')+' and '+(names.length-2)+' more'
+    output.push(rule.advice.replace('@',label))
+    if(rule.min===1)hits.forEach(id=>covered.add(id))
+    if(output.length===limit)break
+  }
+  return output
+}
+
+;
+
+
 // Two short team decisions per champion. Mark advice that needs an available ultimate.
                                          
 const championPlans                                         ={
@@ -2274,9 +2468,10 @@ const championPlans                                         ={
   Zyra:["Grow plants in contested brush before allies walk in to check it.",
     {ultimate:"Use R over your plants when enemies commit to fighting in that space."}],
 }
-function championTips(me       ,picks         ){
+function championTips(me       ,picks         ,enemies         =[]){
   const locked=picks.includes('Back To Basics')
-  return (championPlans[me]||[]).flatMap(tip=>typeof tip==='string'?[tip]:locked?[]:[tip.ultimate])
+  const base=(championPlans[me]||[]).flatMap(tip=>typeof tip==='string'?[tip]:locked?[]:[tip.ultimate])
+  return base.concat(matchupTips(me,enemies,picks,5-base.length))
 }
 
 ;
@@ -2587,7 +2782,7 @@ function itemView(source            ,feed                   ){
 }
 
 function tipList(){
-  const tips=championTips(state.me,state.picks)
+  const tips=championTips(state.me,state.picks,state.enemies)
   if(!tips.length)return ''
   const open=showTips??matchMedia('(min-width:851px)').matches
   return '<section class="champion-tips"><button type="button" data-do="tips" aria-controls="tips-list" aria-expanded="'+open+'">'+
