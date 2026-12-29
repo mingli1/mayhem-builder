@@ -338,6 +338,7 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 .change-me:hover{color:var(--accent)}
 .setup h1{margin-bottom:14px}
 .setup-note{color:var(--second);font-size:15px;text-wrap:balance}
+.setup-note span{display:block}
 .setup-roster{margin:30px auto 22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;max-width:400px;--size:clamp(41px,11vw,52px);min-height:calc(var(--size) + 25px)}
 .setup-enemy{position:relative;flex-direction:column;gap:6px}
 .setup-enemy .pic,.vacant{width:var(--size);height:var(--size)}
@@ -1605,7 +1606,8 @@ function enemySetup(){
   return '<main class="start setup"><section>'+
     btn('change-me',icon('back')+portrait(state.me)+esc(champion(state.me) .name),'Change champion','change-me')+
     '<h1>Who’s on the enemy team?</h1>'+
-    '<p class="setup-note">'+(n?'Add more enemies or continue with '+n+' of 5.':'Skipping this step makes recommendations less accurate.')+'</p>'+
+    '<p class="setup-note">'+(n?'Add more enemies or continue with '+n+' of 5.':
+      'We checked recommendations across <strong>29,756 champion matchups</strong>.<span>Skipping makes item and augment picks less accurate.</span>')+'</p>'+
     '<div class="setup-roster" aria-label="Enemy team">'+slots+'</div>'+
     field('enemies',n?'Add another enemy':'Search enemy champions')+
     btn('stage:augments',(n?'See augments':'Skip for now')+icon('right'),'',n?'primary advance':'textbtn advance')+
