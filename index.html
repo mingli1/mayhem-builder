@@ -365,6 +365,15 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 @media(max-width:850px){.ally-box{margin-top:0}}
 .setup-roster{margin:30px auto 22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;max-width:400px;--size:clamp(41px,11vw,52px);min-height:calc(var(--size) + 25px)}
 .setup-enemy{position:relative;flex-direction:column;gap:6px}
+.setup-member{position:relative;min-width:0}
+.setup-member .setup-enemy{width:100%;gap:2px}
+.setup-member .pic{margin-bottom:3px}
+.setup-build{font-size:11px;color:var(--muted)}
+.setup-member .manual .setup-build,.setup-member .setup-enemy:hover .setup-build{color:var(--accent)}
+.setup-member .manual .pic,.setup-member .setup-enemy:hover .pic{outline:1px solid var(--accent);outline-offset:1px}
+.setup-remove{position:absolute;top:-5px;left:calc(50% + var(--size) / 2 - 17px);width:25px;height:25px}
+.setup-remove svg{background:var(--panel);color:var(--second);border:1px solid var(--border);border-radius:50%;padding:2px}
+.setup-remove:hover svg{color:var(--red)}
 .setup-enemy .pic,.vacant{width:var(--size);height:var(--size)}
 .vacant{margin:0 auto;display:grid;place-items:center;border:1px dashed var(--border);border-radius:50%;color:var(--muted);font-size:14px}
 .setup-enemy svg{position:absolute;top:-2px;left:calc(50% + var(--size) / 2 - 13px);background:var(--panel);color:var(--second);border:1px solid var(--border);border-radius:50%;padding:2px}
@@ -396,6 +405,9 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 .effect:hover{border-color:var(--accent)}
 .effect[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--tint)}
 .effect .pic,.effect svg{width:22px;height:22px}
+.enemy-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.enemy-modes button{min-height:36px;padding:4px;font-weight:550}
+dialog .build-hint{font-size:13px;margin-top:10px}
 dialog .destiny-hint{margin-top:9px;font-size:12px}
 dialog .actions .textbtn{margin-right:auto}
 @media(max-width:850px){
@@ -454,7 +466,9 @@ const exclusive=[bootIds.join(' '),'3036 3033 6694 3071 3302','3135 3137 3302 80
 
 const maxPicks=6
                                       
-                                                                                                                                                                                                                                            
+const enemyBuildModes=['AD','AP','Tank','Crit','On-hit','Mixed','Support']         
+                                                     
+                                                                                                                                                                                                                                                                                   
 const empty=()      =>({me:'',picks:[],offers:[],bought:[],enemies:[],allies:[]})
 const contains=(list       ,id       )=>list.split(' ').includes(id)
 function conflict(id       ,bought         ){
@@ -634,8 +648,11 @@ function itemKind(id       )          {
 const grantsAP=(id       )=>muAPItems.has(id)||id==='3146'
 // Use ranked core paths, never the situational item pool. The snapshot has order,
 // not frequencies. A direct observation takes precedence over those paths.
-function enemyProfile(me       ,paths           ,observed         =[])             {
-  const common=paths.slice(0,3).map(path=>path.slice(-3))
+function enemyProfile(me       ,paths           ,observed         =[],override            )             {
+  // A manual build replaces the entire typical path, including inferred HP and resists.
+  // Keep concrete evidence from the scoreboard even if the build changes.
+  const manual=override&&enemyBuildModes.includes(override)?override:undefined
+  const common=manual?[]:paths.slice(0,3).map(path=>path.slice(-3))
   const score=(builds           )=>{
     const scores=new Map                  ()
     for(const [i,path] of builds.entries()){
@@ -652,11 +669,13 @@ function enemyProfile(me       ,paths           ,observed         =[])          
   const utility=muSupport.has(me)&&common.filter(path=>path.some(id=>utilityGear.has(id))).length>=2
   const likely=utility?'Support':defaults[0]?.[0]??(muTanks.has(me)?'Tank':muMagic.has(me)?'AP':muPhysical.has(me)?'AD':'Mixed')
   const leaders=known.filter(([,n])=>n===known[0][1]).map(([kind])=>kind)
-  const kind=leaders.includes(likely)?likely:leaders[0]||likely
+  const inferred=leaders.includes(likely)?likely:leaders[0]||likely
+  const kind          =manual==='Crit'?'AD':manual==='On-hit'?
+    (leaders.length===1&&(leaders[0]==='AD'||leaders[0]==='AP')?leaders[0]:'Mixed'):manual||inferred
   const typicalCrit=common.length?common[0].filter(x=>critGear.has(x)).length>=2||
     (muAutos.has(me)&&common.filter(path=>path.some(x=>critGear.has(x))).length>=2):muCrit.has(me)
-  const crit=observed.some(id=>critGear.has(id))||(!known.length&&kind==='AD'&&typicalCrit)
-  const autos=observed.some(id=>autoGear.has(id))||
+  const crit=manual==='Crit'||observed.some(id=>critGear.has(id))||(!manual&&!known.length&&kind==='AD'&&typicalCrit)
+  const autos=manual==='On-hit'||manual==='Crit'||observed.some(id=>autoGear.has(id))||
     (kind==='AD'&&(muAutos.has(me)||(!known.length&&common[0]?.some(id=>autoGear.has(id)))))||
     (kind==='AP'&&['Kayle','Gwen','Azir','Teemo'].includes(me))
   // A reported build supersedes the usual path. Boots alone tell us little about health.
@@ -680,6 +699,8 @@ function muThreats(team         ,trait            ,profiles              ){
     return trait.has(id)
   })
 }
+// AD casters warrant armor without necessarily warranting anti-crit or attack speed reduction.
+const adThreats=(team         ,profiles              )=>[...new Set(team)].filter(id=>profiles[id]?.kind==='AD')
 function isFrontline(me       ,bought         ,damage           ){
   if(damage)return damage==='Tank'
   const defense=bought.filter(id=>tankGear.has(id)).length
@@ -1238,6 +1259,8 @@ function counters(me       ,enemies         ,bought         ,damage           ,p
     if(autos.length>=2){
       const manaless=muManaless.has(me)
       if(!manaless||autos.length>=3)add('3110','Reduce nearby attack speed vs '+muLabel(autos,'attackers')+(manaless?' · Mana unused':''))
+    }else if(critThreats.length<2&&adThreats(enemies,profiles).length>=3){
+      add('3742','Armor and move speed against AD-heavy builds')
     }
   }
   const suppressor=enemies.find(id=>['Malzahar','Warwick','Skarner'].includes(id))
@@ -1394,6 +1417,7 @@ function augmentHints(me       ,enemies         ,bought         =[],picks       
   }
   if(magic.length>=2)hints['Mystic Guard']='Magic resist vs '+muLabel(magic,'magic threats')
   if(autos.length>=2)hints.Fortified='Armor vs '+muLabel(autos,'attackers')
+  else if(adThreats(enemies,profiles).length>=3)hints.Fortified='Armor against AD-heavy builds'
   if(cc.length>=2){
     hints['Steadfaster Presence']='Tenacity vs '+muLabel(cc,'CC threats')
     hints['Ultimate Unstoppable']='Resist CC from '+muName(cc[0])+' after R'
@@ -1465,7 +1489,9 @@ function priorityAugments(me       ,enemies         ,bought         =[],picks   
   add(muCC,3,['Steadfaster Presence'])
   if(utility){
     add(muMagic,3,['Mystic Guard'])
-    add(muAutos,3,['Fortified'])
+    const ad=adThreats(enemies,profiles)
+    if(ad.length>=3)add(new Set(ad),3,['Fortified'])
+    else add(muAutos,3,['Fortified'])
   }
   groups.sort((a,b)=>b.size-a.size)
   const shortlist=[conduit,'Steel Your Heart','Armored Impact','Fortified'].filter(name=>
@@ -1889,15 +1915,15 @@ function patchIndex(extra                      ,rarityMap                      ,
     const local=labels.get(normalize(name))
     return {name,rarity:rarityMap[name]||local||''}
   }
-  function profile(id       ,seen         =[]){
+  function profile(id       ,seen         =[],override            ){
     const row=roster[id]
     const builds=!row?[]:row.paths.length?row.paths:[row.other.slice(0,3)]
-    return enemyProfile(id,builds.map(path=>path.map(itemId)),seen)
+    return enemyProfile(id,builds.map(path=>path.map(itemId)),seen,override)
   }
   function options(feed                   ,input      ){
     const enemies=input.enemies||[]
-    const profiles=Object.fromEntries(enemies.filter(id=>roster[id]||input.enemyItems?.[id]?.length||input.enemyEffects?.[id]?.length)
-      .map(id=>[id,{...profile(id,input.enemyItems?.[id]),...healingProfile(id,input.enemyItems?.[id]||[],input.enemyEffects?.[id]||[],roster[id]?.aug||[])}]))
+    const profiles=Object.fromEntries(enemies.filter(id=>roster[id]||input.enemyBuilds?.[id]||input.enemyItems?.[id]?.length||input.enemyEffects?.[id]?.length)
+      .map(id=>[id,{...profile(id,input.enemyItems?.[id],input.enemyBuilds?.[id]),...healingProfile(id,input.enemyItems?.[id]||[],input.enemyEffects?.[id]||[],roster[id]?.aug||[])}]))
     const allies=[...new Set(input.allies||[])].filter(id=>id!==input.me&&!enemies.includes(id)&&Object.hasOwn(roster,id)).slice(0,4)
     const allied=Object.fromEntries(allies.map(id=>[id,profile(id,input.allyItems?.[id])]))
     const route=damageRoute({...input,enemies},profiles,allied)
@@ -2791,7 +2817,10 @@ function restore(){
     if(s.damage==='AD'||s.damage==='AP'||s.damage==='Tank')state.damage=s.damage
     state.enemyItems={}
     state.enemyEffects={}
+    state.enemyBuilds={}
     for(const id of state.enemies){
+      const build=s.enemyBuilds?.[id]
+      if(enemyBuildModes.includes(build))state.enemyBuilds[id]=build
       const effects=s.enemyEffects?.[id]
       if(Array.isArray(effects))state.enemyEffects[id]=healingEffects.filter(name=>effects.includes(name))
       const seen=s.enemyItems?.[id]
@@ -2863,13 +2892,15 @@ function enemySetup(){
     const id=state[kind][i]
     if(!id)return '<span class="vacant">'+(i+1)+'</span>'
     const name=champion(id) .name
+    if(!allySetup)return '<div class="setup-member">'+btn('inspect:'+id,portrait(id)+'<span class="enemy-name">'+esc(name)+'</span><span class="setup-build">'+buildLabel(id)+'</span>','Edit '+name+' build','setup-enemy'+(state.enemyBuilds?.[id]?' manual':''))+
+      btn('drop-enemies:'+id,icon('close'),'Remove '+name,'setup-remove')+'</div>'
     return btn('drop-'+kind+':'+id,portrait(id)+icon('close')+'<span class="enemy-name">'+esc(name)+'</span>','Remove '+name,'setup-enemy')
   }).join('')
   return '<main class="start setup"><section>'+
     (allySetup?btn('switch-team',icon('back')+'Enemy team · '+state.enemies.length+' / 5','','change-me'):
       btn('change-me',icon('back')+portrait(state.me)+esc(champion(state.me) .name),'Change champion','change-me'))+
     '<h1>'+(allySetup?'Who’s on your team?':'Who’s on the enemy team?')+'</h1>'+
-    '<p class="setup-note">'+(allySetup?(n?n+' of 4 teammates added.':'We checked <strong>'+pairingCount+' teammate pairings</strong>.<span>Add up to 4 allies to find items and augments that work well together.</span>') :n?'Add more enemies or continue with '+n+' of 5.':
+    '<p class="setup-note">'+(allySetup?(n?n+' of 4 teammates added.':'We checked <strong>'+pairingCount+' teammate pairings</strong>.<span>Add up to 4 allies to find items and augments that work well together.</span>') :n?n+' of 5 added. Tap a portrait to change their build.':
       'We checked recommendations across <strong>'+pairingCount+' champion matchups</strong>.<span>Skipping makes item and augment picks less accurate.</span>')+'</p>'+
     '<div class="setup-roster '+kind+'" aria-label="'+(allySetup?'My team':'Enemy team')+'">'+slots+'</div>'+
     (n<limit?field(kind,allySetup?'Search teammates':n?'Add another enemy':'Search enemy champions'):'')+
@@ -2877,13 +2908,18 @@ function enemySetup(){
     btn('stage:augments',((n||state.allies.length||state.enemies.length)?'See augments':'Skip for now')+icon('right'),'',n||state.allies.length||state.enemies.length?'primary advance':'textbtn advance')+
     '</section></main>'
 }
+function buildLabel(id       ){
+  const ally=state.allies.includes(id)
+  const manual=ally?undefined:state.enemyBuilds?.[id]
+  const profile=patch.profile(id,(ally?state.allyItems:state.enemyItems)?.[id],manual)
+  return profile.kind==='Support'?'Supp':manual||(profile.crit&&profile.kind==='AD'?'Crit':profile.kind)
+}
 function enemyMember(id       ){
   const ally=state.allies.includes(id)
   const name=champion(id) .name,seen=(ally?state.allyItems:state.enemyItems)?.[id]||[]
-  const profile=patch.profile(id,seen)
-  const label=profile.kind==='Support'?'Supp':profile.crit&&profile.kind==='AD'?'Crit':profile.kind
-  return '<div class="member enemy-member'+(seen.length||state.enemyEffects?.[id]?.length?' observed':'')+'">'+
-    btn('inspect:'+id,portrait(id)+'<span>'+label+'</span>',name+' · '+(seen.length?'Observed':'Typical')+' '+label+' · Edit items','inspect')+
+  const label=buildLabel(id),manual=!ally&&state.enemyBuilds?.[id]
+  return '<div class="member enemy-member'+(manual||seen.length||state.enemyEffects?.[id]?.length?' observed':'')+'">'+
+    btn('inspect:'+id,portrait(id)+'<span>'+label+'</span>',name+' · '+(manual?'Manual':seen.length?'Observed':'Typical')+' '+label+' · '+(ally?'Edit items':'Edit build and items'),'inspect')+
     btn((ally?'drop-allies:':'drop-enemies:')+id,icon('close'),'Remove '+name,'remove-enemy')+'</div>'
 }
 function enemyDialog(id       ){
@@ -2893,18 +2929,22 @@ function enemyDialog(id       ){
   const effects=state.enemyEffects?.[id]||[]
   const buttons=healingEffects.map(name=>'<button type="button" class="effect" data-do="effect:'+name+'" aria-pressed="'+effects.includes(name)+'">'+
     (name==='Heavy healing'?icon('plus'):augmentIcon(name))+name+'</button>').join('')
-  const common=feed?.paths.length?feed.paths.flatMap(p=>p.slice(-3)):feed?.other||[]
+  const manual=ally?undefined:state.enemyBuilds?.[id]
+  const common=manual?[]:feed?.paths.length?feed.paths.flatMap(p=>p.slice(-3)):feed?.other||[]
   const suggestions=[...new Set(common.map(patch.itemId))].filter(x=>!seen.includes(x)).slice(0,7)
-  const build=patch.profile(id,seen)
+  const build=patch.profile(id,seen,manual)
+  const modes=ally?'':'<div class="enemy-modes" role="group" aria-label="Enemy build">'+
+    ['Auto',...enemyBuildModes].map(mode=>'<button type="button" class="effect" data-do="enemy-build:'+mode+'" aria-pressed="'+(mode===(manual||'Auto'))+'">'+mode+'</button>').join('')+'</div>'
   const selection=(x       )=>btn('seen:'+x,portrait(x,true)+(seen.includes(x)?icon('close'):''),(seen.includes(x)?'Remove ':'Add ')+items[x],'seen-item')
-  dialog(esc(champion(id) .name)+' · '+build.kind+(build.crit?' · Crit':''),
-    '<p>'+(seen.length?'Using the items you entered.':'Using typical builds. Add items you see in game to refine recommendations.')+'</p>'+
+  dialog(esc(champion(id) .name)+' · '+(manual||build.kind)+(build.crit&&manual!=='Crit'?' · Crit':''),
+    modes+'<p class="build-hint">'+(manual?'Entered items still count. Choose Auto to follow their items again.':
+      seen.length?'Using the items you entered.':'Using typical builds. Add items you see in game to refine recommendations.')+'</p>'+
     (seen.length?'<div class="seen-row">'+seen.map(selection).join('')+'</div>':'')+
     (seen.length<6?(suggestions.length?'<h3 class="seen-title">Common items</h3><div class="seen-row">'+suggestions.map(selection).join('')+'</div>':'')+
       field('seen','Search items'):'')+
     (ally?'':'<h3 class="seen-title">Healing &amp; augments</h3><div class="effect-list">'+buttons+'</div>')+
     (effects.includes('Weapon of Destiny')?'<p class="destiny-hint">Enter legendary items in order. Only the first gets the upgrade.</p>':'')+
-    '<div class="actions">'+(seen.length||effects.length?textBtn('auto-enemy','Use typical build'):'')+btn('close','Done','','primary')+'</div>')
+    '<div class="actions">'+(seen.length||effects.length?textBtn('auto-enemy',ally?'Use typical build':'Reset enemy'):'')+btn('close','Done','','primary')+'</div>')
 }
 const ordinals=['First','Second','Third','Fourth','Fifth','Sixth']
 function slotGroup(tab                   ,source            ){
@@ -2943,7 +2983,7 @@ function teamBox(source            ){
     (count===5&&!friends&&!allyOpen?'<p class="edit-hint">Add teammates for even more accurate picks.</p>':'')+
     (allyOpen?((friends?'<div class="roster">'+state.allies.map(enemyMember).join('')+'</div><p class="edit-hint">Tap a teammate to add items.</p>':'')+
       (friends<4?field('allies','Add teammate'):'')):'')+'</div>'
-  const roster=count?'<div class="roster">'+state.enemies.map(enemyMember).join('')+'</div><p class="edit-hint">Tap a portrait to add items or healing.</p>':''
+  const roster=count?'<div class="roster">'+state.enemies.map(enemyMember).join('')+'</div><p class="edit-hint">Tap a portrait to edit build, items or healing.</p>':''
   const auto=source.autoMode
   const hint=source.route.reason?'<p class="edit-hint">'+esc(source.route.reason)+'</p>':''
   const damage=state.enemies.length||friends||source.route.flex||state.damage?'<div class="spread dmg"><h3>My build</h3><div class="tabs">'+['','AD','AP','Tank'].map(d=>btn('damage:'+d,d||'Auto ('+auto+')','','tab '+((state.damage||'')===d?'active':''))).join('')+'</div></div>'+hint:''
@@ -3050,7 +3090,7 @@ function dialog(title       ,content       ){
   if(!modal.querySelector('.effect-list')||!matchMedia('(pointer: coarse)').matches)modal.querySelector('input')?.focus()
 }
 function info(){
-  dialog('How it works','<div class="details"><p>ARAM Mayhem · Patch '+esc(catalog.patch)+' · '+collection.count+' champions.</p><p>Select an augment or item row to fill the next slot. Select a filled slot to remove it. Empty slots take you to that list.</p><p>Ranks and tiers use the saved patch data. S-tier augments always appear first, with the best matches for your build and teams at the top. When comparing offers, only A and B picks can move into the matchup section below S. Three or four low-tier offers trigger a reroll hint.</p><p>Both teams use common builds for this patch. Tap a portrait to enter items you see in game or flag enemy healing. Your entries take priority. Adding teammates helps identify champion combos, team buffs and shared defenses to shred. Choose AD, AP or Tank to override Auto. Boots take one item slot. Upgrade an anti-heal component in place once the other five items are complete.</p><p>Your match stays in this browser. Game artwork from Riot Data Dragon and CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
+  dialog('How it works','<div class="details"><p>ARAM Mayhem · Patch '+esc(catalog.patch)+' · '+collection.count+' champions.</p><p>Select an augment or item row to fill the next slot. Select a filled slot to remove it. Empty slots take you to that list.</p><p>Ranks and tiers use the saved patch data. S-tier augments always appear first, with the best matches for your build and teams at the top. When comparing offers, only A and B picks can move into the matchup section below S. Three or four low-tier offers trigger a reroll hint.</p><p>Both teams use common builds for this patch. Tap an enemy portrait to set their build or flag healing. Auto uses their typical build until you enter items. Manual choices replace the typical build but keep observed items and effects. Adding teammates helps identify champion combos, team buffs and shared defenses to shred. Use My build to change your own path. Boots take one item slot. Upgrade an anti-heal component in place once the other five items are complete.</p><p>Your match stays in this browser. Game artwork from Riot Data Dragon and CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
 }
 
 function closeList(input                 ){
@@ -3106,12 +3146,20 @@ document.addEventListener('click',e=>{
     return
   }
   if(action==='inspect'&&[...s.enemies,...s.allies].includes(id))return enemyDialog(id)
-  if((action==='seen'||action==='effect'||action==='auto-enemy')&&[...s.enemies,...s.allies].includes(editingEnemy)){
+  if((action==='seen'||action==='effect'||action==='auto-enemy'||action==='enemy-build')&&[...s.enemies,...s.allies].includes(editingEnemy)){
     const observed=s.allies.includes(editingEnemy)?(s.allyItems??={}):(s.enemyItems??={})
     s.enemyEffects??={}
     const effects=s.enemyEffects[editingEnemy]||[]
     const seen=observed[editingEnemy]||[]
-    if(action==='auto-enemy'){
+    if(action==='enemy-build'){
+      if(!s.enemies.includes(editingEnemy))return
+      s.enemyBuilds??={}
+      const mode=enemyBuildModes.find(option=>option===id)
+      if(mode)s.enemyBuilds[editingEnemy]=mode
+      else if(id==='Auto')delete s.enemyBuilds[editingEnemy]
+      else return
+    }else if(action==='auto-enemy'){
+      if(s.enemyBuilds)delete s.enemyBuilds[editingEnemy]
       delete observed[editingEnemy]
       delete s.enemyEffects[editingEnemy]
     }else if(action==='effect'&&healingEffects.includes(id)){
@@ -3121,7 +3169,9 @@ document.addEventListener('click',e=>{
     else if(seen.length<6&&Object.hasOwn(items,id))observed[editingEnemy]=seen.concat(id)
     fitOnly=false
     render()
-    return enemyDialog(editingEnemy)
+    enemyDialog(editingEnemy)
+    if(action==='enemy-build')modal.querySelector                   ('.enemy-modes [aria-pressed=true]')?.focus({preventScroll:true})
+    return
   }
   if(action==='close')return modal.close()
   if(action==='bought'&&!id)return dialog('Add purchase',field('bought','Search items'))
@@ -3193,6 +3243,7 @@ document.addEventListener('click',e=>{
     s[k]=s[k].filter(v=>v!==id)
     if(k==='enemies'&&s.enemyItems)delete s.enemyItems[id]
     if(k==='enemies'&&s.enemyEffects)delete s.enemyEffects[id]
+    if(k==='enemies'&&s.enemyBuilds)delete s.enemyBuilds[id]
     if(k==='allies'&&s.allyItems)delete s.allyItems[id]
     fitOnly=false
     if(k==='picks'||k==='bought')chooseStage(k==='picks'?'augments':'items')
