@@ -56,17 +56,16 @@ kbd{display:grid;place-items:center;width:25px;height:26px;font-family:inherit;f
 .notice{margin:-2px 0 16px;color:var(--second);font-size:13px;overflow-wrap:anywhere}
 .grade{background:var(--hover);font-size:14px;border-radius:8px;font-weight:650;min-width:31px;line-height:32px;text-align:center;color:var(--second)}
 .grade.S{background:var(--tint);color:var(--accent)}
-.grade.A{color:var(--ink)}
 .augrank .grade{border-radius:6px;line-height:24px;min-width:26px;font-size:13px;font-weight:700}
-.augrank .grade.A{color:#9ac2ff;background:#1e324d}
-.augrank .grade.B{color:#cbb6ff;background:#352955}
-.augrank .grade.C{color:#ebc384;background:#3c3122}
-.augrank .grade.D{color:#f3aaaa;background:#48272c}
-.light .augrank .grade.S{color:#08644d}
-.light .augrank .grade.A{color:#2457a3;background:#e3efff}
-.light .augrank .grade.B{color:#5e408e;background:#efe9ff}
-.light .augrank .grade.C{color:#835600;background:#fff1d6}
-.light .augrank .grade.D{color:#983740;background:#ffe7e7}
+.grade.A{color:#9ac2ff;background:#1e324d}
+.grade.B{color:#cbb6ff;background:#352955}
+.grade.C{color:#ebc384;background:#3c3122}
+.grade.D{color:#f3aaaa;background:#48272c}
+.light .grade.S{color:#08644d}
+.light .grade.A{color:#2457a3;background:#e3efff}
+.light .grade.B{color:#5e408e;background:#efe9ff}
+.light .grade.C{color:#835600;background:#fff1d6}
+.light .grade.D{color:#983740;background:#ffe7e7}
 .situational{border-top:1px solid var(--line);padding:12px 0}
 .situational h3{margin:0;font-size:15px;letter-spacing:-.28px;font-weight:600}
 .situational .textbtn{gap:4px;min-height:32px;color:var(--accent)}
@@ -280,6 +279,7 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 .empty-slot{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
 .empty-slot.pending,.empty-slot:hover{color:var(--accent);background:var(--tint);border-color:color-mix(in srgb,var(--accent) 61%,var(--tint))}
 .slot.filled .pic{width:var(--slot);height:var(--slot);border-radius:inherit;outline:1px solid var(--border);outline-offset:-1px}
+.slot-grade{position:absolute;bottom:-2px;left:-2px;display:grid;place-items:center;min-width:0;width:clamp(13px,calc(var(--slot) * .44),17px);aspect-ratio:1;border-radius:5px;box-shadow:0 0 0 1.5px var(--bg);font-size:clamp(10px,calc(var(--slot) * .31),11px);font-weight:750;line-height:1;pointer-events:none}
 .slot.filled svg{position:absolute;top:-3px;right:-3px;padding:2px;width:15px;height:15px;background:var(--field);color:var(--second);border-radius:50%;box-shadow:0 0 0 1px var(--border);opacity:0}
 .slot.filled:hover svg,.slot.filled:focus-visible svg{opacity:1;color:var(--red)}
 .slot.filled:hover .pic{outline-color:var(--red)}
@@ -2269,6 +2269,122 @@ function matchupTips(me       ,enemies         ,picks         ,limit       ){
 }
 
 ;
+// Only active Mark augments. Older snapshot rows can include retired spells.
+const snowballUpgrades                      ={
+  'Biggest Snowball Ever':'Aim through the wave for a group knockup.',
+  'Holy Snowball':'Dash in to absorb the opening burst on arrival.',
+  Pinball:'Bank shots off walls to grow the hitbox and shorten the cooldown.',
+  Snowday:'Throw more often for damage. Save the dash for a real opening.'
+}
+
+function snowballOffer(name       ,picks         ){
+  if(!Object.hasOwn(snowballUpgrades,name))return ''
+  return (picks.some(p=>Object.hasOwn(snowballUpgrades,p))?'Upgrades Snowball. ':'Grants Snowball if needed. ')+snowballUpgrades[name]
+}
+
+// Each line works on a champion hit as well as a normal minion mark.
+// Entries with a second line use it only when the ultimate is available.
+const snowballEntries                        ={
+  Aatrox:['save E to realign the next Q edge after landing.'],
+  Alistar:['land with Q and walk behind the carry to W them back.'],
+  Amumu:['save Q for the escape after you land.','land between their carries and R. Save Q for escapes.'],
+  Annie:['arrive with stun ready and save Flash to leave after the burst.'],
+  Aurora:['keep W for the turn after landing in their backline.'],
+  Braum:['land beside the target to start your stun, then W back to your carry.'],
+  Briar:['hold Q until they try to run, and keep E to break off the chase.'],
+  Camille:['keep Hookshot for a second gap or a way back to the wall.'],
+  Chogath:['silence on arrival so the target can’t dash out of your Q.'],
+  Darius:['land inside their line and save pull for the first escape.'],
+  Diana:['keep E for a second jump if their carry dashes away.','land in the group for R. Keep E to follow their escape.'],
+  DrMundo:['wait for your passive so their first stun can’t stop your chase.'],
+  Ekko:['place W on the marked enemy’s retreat and time your dash to arm it.'],
+  Fiddlesticks:['fear their interrupt before you drain.','mark first, channel R from fog, then dash if they leave the storm.'],
+  Galio:['start W on arrival and save E to catch the first escape.'],
+  Gnar:['mark as rage fills and dash in as Mega comes up. Keep E to reposition.'],
+  Gragas:['keep Body Slam for the escape instead of spending it to get in.'],
+  Gwen:['save E to follow a dash and place mist between you and their carry.'],
+  Hecarim:['arrive with E charged and move past the target before knocking them back.'],
+  Illaoi:['follow only if they’re near your tentacles.','let their melee surround the mark before you dash in and R.'],
+  Irelia:['keep a low minion near your team as a Q exit after landing.'],
+  JarvanIV:['hold flag and drag for their escape or your way out.'],
+  Jax:['start E before the recast so the stun is ready when you land.'],
+  KSante:['stack Q twice on the wave before dashing in to pull enemies back.'],
+  Katarina:['enter without spending Shunpo so you can jump out if they hold CC.'],
+  Kennen:['save Lightning Rush to move between targets after landing.','start R just before the dash to bring the storm into their backline.'],
+  Kled:['hold E for the carry’s escape so you can keep the tether in range.'],
+  Leona:['stun with Q on arrival and keep E for the dash out.'],
+  Lissandra:['root on arrival and keep your claw for the way out.'],
+  Malphite:['land beside their marksman to cut attack speed with E.','mark the frontline and save R to reach the carries behind it.'],
+  Maokai:['use Q to push a target toward allies and keep W for the escape.'],
+  MonkeyKing:['save W to slip behind the target once they turn on you.','spin on arrival and keep W to reposition for the second knockup.'],
+  Mordekaiser:['save E to pull the target back after they spend their dash.'],
+  Morgana:['shield yourself before the recast if they’re holding a stun.','dash between carries for R. Black Shield before you go in.'],
+  Nautilus:['root on arrival and save your hook for a dash or a wall exit.'],
+  Neeko:['root on arrival and use the clone to cover your retreat.','start R before recasting so the knockup lands just after you arrive.'],
+  Nunu:['use E on arrival and stay close until the root lands.','wait for interrupts to go down before landing in the group for R.'],
+  Olaf:['hold your axe for a short throw after landing so you can pick it up.'],
+  Ornn:['land near a wall and keep E for the knockup as they retreat.'],
+  Pantheon:['stun on arrival, then angle E toward the rest of their team.'],
+  Poppy:['turn on W as you land to stop the carry’s escape dash.'],
+  Rakan:['save W for the carry behind the mark. Keep an ally in E range.'],
+  Rammus:['taunt on landing and save Q to chase after the taunt ends.'],
+  RekSai:['arrive burrowed to knock up the target and keep your tunnel for the exit.'],
+  Rell:['open with Q on landing and keep W for the backline.'],
+  Renekton:['enter with Fury ready for W and keep both dashes to reposition.'],
+  Riven:['prepare the third Q before dashing in to lead with a knockup.'],
+  Sejuani:['hold Q until a second enemy steps in to help the marked target.'],
+  Sett:['dash between their front and back lines to line up a two-sided E.'],
+  Shen:['land behind the frontline and taunt back toward your team.'],
+  Shyvana:['wait for allies to close before following the mark into melee.','land off to one side and R across their retreat toward your allies.'],
+  Singed:['place glue on their retreat before you dash in to fling them back.'],
+  Sion:['start W before recasting so the shield can pop as they turn on you.'],
+  Skarner:['mark a target near a wall and save E to pin them on arrival.'],
+  Swain:['save the pull for the enemy trying to leave after you land.','dash in as their team groups so R can drain several targets.'],
+  Sylas:['hold both parts of E until their carry tries to escape.'],
+  TahmKench:['land in auto range and save W to cut off the retreat.'],
+  Taric:['start E before recasting so the stun lands as you arrive.'],
+  Udyr:['enter with stun ready and save awakened E for the next disable.'],
+  Urgot:['dash onto the target as they turn to flee, then flip them back with E.'],
+  Vi:['land in melee and keep Q for the dash out.'],
+  Vladimir:['keep pool for their counterattack instead of using it to close the gap.'],
+  Volibear:['place E on the mark before recasting, then hold them there with Q.'],
+  Warwick:['start E before you dash. Hold Q to get behind them before the fear.'],
+  XinZhao:['prep two Q hits before the dash and save E for the chase.'],
+  Yasuo:['prep tornado before recasting so you can knock up the group on arrival.'],
+  Yone:['stack Q twice before recasting to cut across the group with Q3.'],
+  Zac:['link the marked target to a second enemy with Q and save E to get out.']
+}
+
+function snowballTips(me       ,picks         ){
+  const big=picks.includes('Biggest Snowball Ever'),holy=picks.includes('Holy Snowball')
+  const bank=picks.includes('Pinball'),fast=picks.includes('Snowday')
+  const enhanced=big||holy||bank||fast
+  const plays=snowballEntries[me]
+  const action=(!picks.includes('Back To Basics')&&plays?.[1])||plays?.[0]
+  if(!enhanced){
+    // A normal Mark can reach a carry indirectly without having to hit them.
+    const minion=!picks.includes('Back To Basics')&&['Amumu','Diana'].includes(me)
+    const optional=!action||picks.includes('Flash 2')?'':minion?
+      'With Snowball, mark a healthy minion beside their carries to get into R range.':
+      'With Snowball, '+action
+    return {optional,active:[]}
+  }
+  // Biggest Snowball passes through minions. Never suggest dashing to one with it.
+  const active         =[]
+  if(big&&bank)active.push('Bank Snowball off a side wall and through the wave to knock up a group.')
+  else if(big)active.push(me==='Yasuo'&&!picks.includes('Back To Basics')?
+    'Throw Snowball through minions for a knockup. Check your R angle before taking the dash.':
+    'Throw Snowball through the wave to knock up grouped carries. Let allies close before you dash.')
+  else if(bank)active.push('Bank Snowball off the side wall to widen the hit and bypass the minion line.')
+  if(holy&&fast)active.push('Poke with Snowday. Take the dash when Holy Snowball can absorb their opening burst.')
+  else if(holy)active.push('Holy Snowball protects you on arrival. Draw the burst, but watch for stuns.')
+  else if(fast)active.push('Use Snowday’s shorter cooldown to draw out a dodge. Engage on the next hit.')
+  if(action&&active.length<2)active.push('With Snowball, '+action)
+  return {optional:'',active}
+}
+
+;
+
 
 
 // Keep only decisions beyond the ability description. A second tip is optional.
@@ -2576,13 +2692,20 @@ function engagePartnerTip(me       ,allies         ,locked        ){
 function championTips(me       ,picks         ,enemies         =[],allies         =[]){
   const locked=picks.includes('Back To Basics')
   const base=(championPlans[me]||[]).flatMap(tip=>typeof tip==='string'?[tip]:locked?[]:[tip.ultimate])
+  if(!base.length)return []
+  const {optional,active}=snowballTips(me,picks)
   const partner=engagePartnerTip(me,allies,locked)
-  const counters=matchupTips(me,enemies,picks,5-base.length)
-  if(partner&&base.length+counters.length<5)base.splice(1,0,partner)
-  return base.concat(counters)
+  const lead=active.length?[base[0],...active]:base
+  const counters=matchupTips(me,enemies,picks,5-lead.length)
+  const room=5-lead.length-counters.length
+  if(partner&&room>0)lead.splice(1,0,partner)
+  if(optional&&lead.length+counters.length<5)lead.push(optional)
+  if(active.length&&base[1]&&lead.length+counters.length<5)lead.push(base[1])
+  return lead.concat(counters)
 }
 
 ;
+
 
 
 
@@ -2784,7 +2907,7 @@ function enemyDialog(id       ){
     '<div class="actions">'+(seen.length||effects.length?textBtn('auto-enemy','Use typical build'):'')+btn('close','Done','','primary')+'</div>')
 }
 const ordinals=['First','Second','Third','Fourth','Fifth','Sixth']
-function slotGroup(tab                   ){
+function slotGroup(tab                   ,source            ){
   const aug=tab==='augments'
   const label=aug?'Augments':'Items',limit=aug?maxPicks:6,selected=aug?state.picks:state.bought
   const active=tab===stage
@@ -2792,18 +2915,22 @@ function slotGroup(tab                   ){
     const value=selected[i],place=ordinals[i]+(aug?' augment':' item')
     if(!value)return btn('stage:'+tab,String(i+1),place+' · Open '+label,'slot empty-slot'+(active&&i===selected.length?' pending':''))
     const name=aug?value:items[value]||'Item '+value
-    return btn((aug?'drop-picks:':'drop-bought:')+value,(aug?augmentIcon(value):portrait(value,true))+icon('close'),
-      place+' · '+name+' · Click to remove','slot filled '+(aug?'picked':'owned'))
+    const tier=aug?source.entries.find(entry=>entry.name===value)?.tier:undefined
+    const grade=tier&&/^[SABCDE]$/.test(tier)?tier:''
+    const badge=aug?'<span aria-hidden="true" class="grade slot-grade '+grade+'">'+(grade||'–')+'</span>':''
+    const rating=aug?' · '+(grade?grade+' tier':'Unranked'):''
+    return btn((aug?'drop-picks:':'drop-bought:')+value,(aug?augmentIcon(value):portrait(value,true))+badge+icon('close'),
+      place+' · '+name+rating+' · Click to remove','slot filled '+(aug?'picked':'owned'))
   }).join('')
   return '<section class="slot-group '+tab+(active?' current':'')+'" aria-label="'+label+' slots">'+
     '<button type="button" class="stage" data-do="stage:'+tab+'" aria-label="'+label+'" aria-pressed="'+active+'">'+
     icon(aug?'spark':'bag')+label+'<span>'+selected.length+' / '+limit+'</span></button>'+
     '<div class="slots">'+slots+'</div></section>'
 }
-function playerBar(){
+function playerBar(source            ){
   return '<header><div class="frame">'+
     '<div class="identity">'+portrait(state.me)+'<strong>'+esc(champion(state.me) .name)+'</strong></div>'+
-    '<nav aria-label="Match loadout">'+slotGroup('augments')+slotGroup('items')+'</nav><div class="tools">'+
+    '<nav aria-label="Match loadout">'+slotGroup('augments',source)+slotGroup('items',source)+'</nav><div class="tools">'+
     btn('info',icon('info'),'How it works','iconbtn')+btn('theme',icon(light?'moon':'sun'),light?'Dark mode':'Light mode','iconbtn')+
     btn('reset',icon('restart')+'New game','','outline')+'</div></div></header>'
 }
@@ -2838,7 +2965,8 @@ function augmentsView(source            ){
   const rows=visible.map((a,i)=>{
     const label=hasMatchupSection&&(!i||group(a)!==group(visible[i-1]))?headings[group(a)]:''
     const fit=a.position&&a.reason
-    const hint=a.warning?'<small>'+esc(a.warning)+'</small>':a.reason?'<small class="'+(fit?'fit':'')+'">'+(fit?icon('users'):'')+esc(a.reason)+'</small>':''
+    const reason=a.reason||snowballOffer(a.name,s.picks)
+    const hint=a.warning?'<small>'+esc(a.warning)+'</small>':reason?'<small class="'+(fit?'fit':'')+'">'+(fit?icon('users'):'')+esc(reason)+'</small>':''
     const remove=comparing?btn('drop-offers:'+a.name,icon('close'),'Remove offer '+a.name,'iconbtn'):''
     const row=btn('pick:'+a.name,augmentBadge(a.tier,a.position)+augmentIcon(a.name)+'<span class="copy"><strong>'+esc(a.name)+'</strong>'+hint+'</span>'+icon('right'),'','augrow')
     return (label?'<h3 class="rank-divider">'+label+'</h3>':'')+(comparing?'<div class="offer-row">'+row+remove+'</div>':row)
@@ -2904,7 +3032,7 @@ function dashboard(){
   const feed=loadFeed(state.me),source=patch.options(feed,state)
   const aug=stage==='augments'
   const change=aug?(state.picks.length===maxPicks?'':btn('stage:items','Go to items'+icon('right'),'','forward')):btn('stage:augments',icon('spark')+(state.picks.length===maxPicks?'View augments':'Next augment')+icon('right'),'','forward next')
-  return playerBar()+'<main class="frame game"><section class="main-view">'+
+  return playerBar(source)+'<main class="frame game"><section class="main-view">'+
     (aug?augmentsView(source):itemView(source,feed))+'</section>'+teamBox(source)+
     '<aside>'+change+tipList()+'<div class="foot">'+textBtn('info','Mayhem Builder · Patch '+catalog.patch)+
     (saveError?' · Storage unavailable':'')+'</div></aside></main>'
