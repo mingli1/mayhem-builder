@@ -33,6 +33,30 @@ kbd{display:grid;place-items:center;width:25px;height:26px;font-family:inherit;f
 .results button{height:48px;gap:12px;padding:0 12px;justify-content:flex-start;width:100%;font-weight:500;border-radius:8px}
 #offers-list button{height:auto;min-height:46px;padding:6px 9px;line-height:1.35;text-align:left}
 #offers-list .augicon{width:29px;height:29px;border-radius:7px}
+.offer-input{position:relative;display:flex;align-items:center;min-width:0;flex:1;height:100%}
+.offer-tail{pointer-events:none;position:absolute;inset-inline:0;overflow:hidden;white-space:pre;color:var(--muted)}
+.offer-tail>span{visibility:hidden}
+.offer-input:not(:focus-within) .offer-tail{display:none}
+#offers-list .offer-name{min-width:0;overflow-wrap:anywhere}
+#offers-list .augposition{text-align:right}
+#offers-list [aria-selected=true]{background:var(--tint)}
+#offers-list [aria-selected=true] svg{color:var(--accent)}
+#offers-list .offer-batch{flex-direction:column;gap:0;padding:1px 12px}
+#offers-list .offer-batch:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.offer-preview,.offer-confirm{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 0}
+.offer-term{color:var(--second);min-width:0;width:15%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 13px/1.4 ui-monospace,monospace}
+.offer-confirm{color:var(--accent);font-weight:650;justify-content:flex-end;min-height:40px;border-top:1px solid var(--border)}
+.offer-keys,.offer-keys>span,.offer-keys kbd{display:flex;align-items:center;gap:6px}
+.offer-keys{padding:9px 9px 4px;gap:16px;font-size:12px;color:var(--second);flex-wrap:wrap}
+.offer-keys span:last-child{margin-left:auto;color:var(--muted)}
+.offer-keys kbd{font:inherit;width:auto;height:auto;line-height:18px;border-radius:4px;padding:0 5px}
+@media(max-width:620px),(pointer:coarse){
+  .offer-keys{display:none}
+  .offer-preview{gap:7px}
+  #offers-list .offer-batch{padding-inline:8px}
+  .offer-term{font-size:12px}
+  .offer-tail{font-size:16px}
+}
 .results button:hover,.results button[aria-selected=true]{background:var(--hover)}
 .results svg{margin-left:auto;width:16px;visibility:hidden;color:var(--muted)}
 .results [aria-selected=true] svg{visibility:visible}
@@ -609,6 +633,170 @@ function search                                       (data    ,input       ){
     }
     return {d,rank}
   }).filter(m=>isFinite(m.rank)).sort((a,b)=>a.rank-b.rank).map(x=>x.d)
+}
+
+;
+
+
+// Short names that do not follow directly from the words on the card.
+const offerAliases                        ={
+  'Vulnerability':['vuln','vln','vulnrability'],
+  'Jeweled Bracelet':['jb','jbr','brace','jewelledbracelet'],
+  'Jeweled Gauntlet':['jg','jga','jewelledgauntlet'],
+  'Weapon of Destiny':['wod','wep','weapondestiny'],
+  'Mind to Matter':['mtm','m2m','mind2matter'],
+  'Back To Basics':['btb','b2b','back2basics'],
+  'Thread the Needle':['ttn','thn'],
+  'Goredrink':['gore','goredrinker'],
+  'Warlock Juicebox':['wj','juice','juicebox'],
+  'Upgrade Infinity Edge':['ie','upgie','upie','infinity'],
+  "Upgrade Death's Dance":['dd','upgdd','deathdance'],
+  'Upgrade Stormsurge':['storm','upgstorm','stormsurge','upstorm'],
+  'Upgrade Ravenous Hydra':['rav','ravhydra','upgrav'],
+  'Upgrade Sundered Sky':['sunder','upgss'],
+  "Upgrade Zhonya's":['zhon','zhonya','hourglass'],
+  'Upgrade Sword of Blossoming Dawn':['sobd'],
+  'Upgrade Collector':['coll','collector'],
+  'Ultimate Recursion':['ultrec','ultirec'],
+  'Ultimate Revolution':['ultrev','ultirev'],
+  'Biggest Snowball Ever':['bse','bigsnow'],
+  'Stats!':['stats1'],'Stats on Stats!':['stats2'],'Stats on Stats on Stats!':['stats3'],
+  'Scoped Weapons':['scope1'],'Scopier Weapons':['scope2'],'Scopiest Weapons':['scope3'],
+  'The Boom and the Bass':['boom'],"Take'em Down Down Down":['take'],
+  'Magic Missile':['mm'],'Overflow':['overf'],'Infernal Conduit':['ic']
+}
+const offerWords=(text       )=>text.toLowerCase().replace(/['’]/g,'').match(/[a-z0-9]+/g)||[]
+const offerInitials=(words         )=>words.map(w=>w[0]).join('')
+const keyWords=(words         )=>words.filter(w=>!['and','of','the','to','a','on','in','is','for','by','with'].includes(w))
+
+// Bounded edit distance to a prefix, including a transposed pair. Reuse
+// scratch rows for all labels in a lookup, even when the user pastes a list.
+function prefixMatcher(q       ){
+  const limit=q.length>=6?2:1,n=q.length
+  const rows=Array.from({length:3},()=>new Uint16Array(n+1))
+  return (text       )=>{
+    if(n<3||text.length<n-limit||n<5&&text[0]!==q[0]&&text[1]!==q[0])return 3
+    let [prev2,prev,next]=rows
+    for(let i=0;i<=n;i++)prev[i]=i
+    let best=limit+1
+    for(let j=1;j<=Math.min(text.length,n+limit);j++){
+      next[0]=j
+      let min=j
+      for(let i=1;i<=n;i++){
+        let v=Math.min(prev[i]+1,next[i-1]+1,prev[i-1]+Number(q[i-1]!==text[j-1]))
+        if(i>1&&j>1&&q[i-1]===text[j-2]&&q[i-2]===text[j-1])v=Math.min(v,prev2[i-2]+1)
+        next[i]=v
+        if(v<min)min=v
+      }
+      if(min>limit)break
+      best=Math.min(best,next[n])
+      const old=prev2
+      prev2=prev
+      prev=next
+      next=old
+    }
+    return best<=limit?best:3
+  }
+}
+
+function wordStarts(words         ,parts         ){
+  let at=0
+  for(const part of parts){
+    while(at<words.length&&!words[at].startsWith(part))at++
+    if(at===words.length)return false
+    at++
+  }
+  return true
+}
+                                                   
+function createOfferSearch(names         ,ranked         ,rarities                      ){
+  const ranks=new Map(ranked.map((name,i)=>[name,i+1]))
+  const cards=names.map(name=>{
+    const words=offerWords(name),keys=keyWords(words),rank=ranks.get(name)
+    const initial=offerInitials(words),short=offerInitials(keys)
+    const abbreviations=new Set([initial,short,...(offerAliases[name]||[])])
+    if(words[0]==='upgrade')abbreviations.add(offerInitials(keys.slice(1)))
+    const fragments=new Set        ()
+    if(keys.length===2)for(let i=1;i<=Math.min(5,keys[0].length);i++)
+      for(let j=1;j<=Math.min(5,keys[1].length);j++)fragments.add(keys[0].slice(0,i)+keys[1].slice(0,j))
+    const compact=normalize(name)
+    return {name,rank,words,compact,keys:keys.join(''),initial,abbreviations,fragments,
+      vowelsRemoved:compact.replace(/[aeiou]/g,''),rarity:rarities[name],
+      bias:rank?8+14/(1+(rank-1)/14):0}
+  })
+  function matches(raw       ,context             ){
+    const q=normalize(raw).replace(/^upgraded(?=.)/,'upgrade'),parts=offerWords(raw)
+    const hits                                                          =[]
+    if(q.length>64||!raw.trim())return hits
+    const typo=prefixMatcher(q)
+    for(const card of cards){
+      const {name,rank,compact,words}=card
+      if(context.exclude.includes(name))continue
+      let strength=0
+      if(!q){
+        if(name.startsWith(raw.trim()))strength=200
+      }else if(q===compact)strength=200
+      else if(q.length>=2&&card.abbreviations.has(q))strength=150
+      else if(parts.length>1&&wordStarts(words,parts))strength=144
+      else if(compact.startsWith(q))strength=136
+      else if(q.length>=2){
+        if(card.keys.startsWith(q)||card.fragments.has(q))strength=133
+        else if(words.includes(q))strength=132
+        else if(words.some(w=>w.startsWith(q)))strength=127
+        else if(offerAliases[name]?.some(a=>a.startsWith(q)))strength=125
+        else if(card.initial.startsWith(q))strength=121
+        else if(compact.includes(q))strength=109
+        else if(q.length>=3&&card.vowelsRemoved.startsWith(q))strength=105
+        else if(q.length>=3){
+          let cost=typo(compact)
+          if(cost>1)for(const word of words)if(word.length>=3)cost=Math.min(cost,typo(word))
+          if(cost<=2)strength=cost===1?96:83
+        }
+      }
+      if(!strength)continue
+      // Champion order and rarity only break close matches. A fully typed
+      // name always wins and unranked cards are still searchable.
+      const fit=context.rarity&&card.rarity===context.rarity?7:0
+      hits.push({name,rank,strength,score:strength+card.bias+fit})
+    }
+    return hits.sort((a,b)=>b.score-a.score||(a.rank??Infinity)-(b.rank??Infinity))
+  }
+  function lookup(input       ,context             ,remaining=4){
+    const raw=input.trim(),single=matches(raw,context)
+    // The comma in this card's official name isn't an offer separator.
+    const text=raw.replace(/\bno mana,\s*(?=no(?:\s|$))/gi,'No Mana ')
+    const separated=/[,;+|\n/]/.test(text)
+    const terms=text.split(separated?/[,;+|\n/]+/:/\s+/).map(t=>t.trim()).filter(Boolean)
+    // Keep real multi-word names together. Only interpret spaces as separators
+    // when each part is independently recognizable as a different card.
+    const plain={hits:single.slice(0,6),batch:[]                                            ,error:''}
+    if(terms.length<2||!separated&&(single[0]?.strength>=105||terms.some(t=>t.length<2)))return plain
+    if(terms.length>remaining)return separated?{...plain,hits:[],error:'Room for '+remaining+' more '+(remaining===1?'offer.':'offers.')} :plain
+    const batch                   =[]
+    for(const term of terms){
+      const hit=matches(term,context)[0]
+      if(!hit||!separated&&hit.strength<121||batch.some(b=>b.name===hit.name)){
+        if(!separated)return plain
+        const error=hit?'Repeated offer. Refine “'+term+'”.':'No match for “'+term+'”.'
+        return {...plain,hits:[],error}
+      }
+      batch.push({term,name:hit.name,rank:hit.rank})
+    }
+    return {...plain,hits:[],batch}
+  }
+  function example(context             ,count       ){
+    const parts         =[]
+    for(const card of cards){
+      if(parts.length===count)break
+      if(!card.rank||context.exclude.includes(card.name)||context.rarity&&card.rarity!==context.rarity)continue
+      const prefix=card.compact
+      const tries=[offerAliases[card.name]?.[0],card.initial,prefix.slice(0,3),prefix.slice(0,4),prefix.slice(0,5)]
+      const q=tries.find(a=>a&&a.length>=2&&a.length<=5&&matches(a,context)[0]?.name===card.name)
+      if(q)parts.push(q)
+    }
+    return parts.join(', ')
+  }
+  return {lookup,example}
 }
 
 ;
@@ -3306,6 +3494,7 @@ document.addEventListener('click',event=>{
 
 
 
+
                          
 const {catalog}=dataset
 const champs                                       =catalog.champions.map((c    )=>({...c,alias:aliases[c.id]}))
@@ -3355,6 +3544,27 @@ function offerCatalog(){
     seen.add(normalize(name))
     return true
   })
+}
+
+// Fold names and abbreviations once per champion/map, outside the typing path.
+let offerCache                                                                  
+function offerIndex(){
+  const key=state.me+'|'+(state.map||'')
+  if(offerCache?.key!==key){
+    offerCache={key,index:createOfferSearch(offerCatalog(),loadFeed(state.me)?.aug||[],dataset.rarityMap)}
+  }
+  return offerCache.index
+}
+function offerContext(){
+  const {offers,picks}=state
+  const first=dataset.rarityMap[offers[0]]
+  const shared=first&&offers.every(name=>dataset.rarityMap[name]===first)?first:''
+  return {exclude:[...picks,...offers],rarity:rarity||shared}
+}
+function offerPlaceholder(){
+  const n=state.offers.length
+  const sample=offerIndex().example(offerContext(),Math.min(3,4-n))
+  return (n?'Add offer':'Search offers')+(sample?' · '+sample:'')
 }
 
 function restore(){
@@ -3474,9 +3684,12 @@ function bridgeDialog(){
     textBtn('set-map','Leave map unset')+'</div>')
 }
 function field(kind       ,placeholder       ){
-  const main=kind==='me'
-  const suffix=main?btn('submit-me',icon('enter'),'Choose first match','go'):kind==='offers'?'<kbd>/</kbd>':''
-  return '<div class="lookup '+(main?'large':'')+'"><div class="inputwrap">'+icon('search')+'<input autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+kind+'-list" data-find="'+kind+'" aria-label="'+placeholder+'" placeholder="'+placeholder+'">'+suffix+'</div><div class="results" id="'+kind+'-list" role="listbox" hidden></div></div>'
+  const main=kind==='me',quick=kind==='offers'
+  const suffix=main?btn('submit-me',icon('enter'),'Choose first match','go'):quick?'<kbd>/</kbd>':''
+  const input='<input autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+kind+'-list" data-find="'+kind+'" aria-label="'+esc(placeholder)+'" placeholder="'+esc(quick?offerPlaceholder():placeholder)+'"'+(quick?' maxlength="256" enterkeyhint="next" autocorrect="off"':'')+'>'
+  return '<div class="lookup '+(main?'large':'')+'"><div class="inputwrap">'+icon('search')+
+    (quick?'<span class="offer-input">'+input+'<span aria-hidden="true" class="offer-tail"></span></span>':input)+
+    suffix+'</div><div class="results" id="'+kind+'-list" role="listbox" hidden></div></div>'
 }
 function home(){
   return '<main class="start"><section><h1>What champion are you playing?</h1>'+field('me','Search champions')+'</section></main>'
@@ -3690,29 +3903,63 @@ function dialog(title       ,content       ){
   if(!modal.querySelector('.effect-list')||!matchMedia('(pointer: coarse)').matches)modal.querySelector('input:not([type=file]):not([type=checkbox])')?.focus()
 }
 function info(){
-  dialog('How it works','<div class="details"><p>ARAM Mayhem · Patch '+esc(catalog.patch)+' · '+collection.count+' champions.</p><p>Select an augment or item row to fill the next slot. Select a filled slot to remove it. Empty slots take you to that list.</p><p>Ranks and tiers use the saved patch data. S-tier augments always appear first, with the best matches for your build and teams at the top. When comparing offers, only A and B picks can move into the matchup section below S. Three or four low-tier offers trigger a reroll hint.</p><p>Both teams use common builds for this patch. Tap an enemy portrait to set their build or flag healing. Auto uses their typical build until you enter items. Manual choices replace the typical build but keep observed items and effects. Adding teammates helps identify champion combos, team buffs and shared defenses to shred. Use My build to change your own path. Boots take one item slot. Upgrade an anti-heal component in place once the other five items are complete.</p><p>Your match stays in this browser. Map previews from Riot Games. Icons from Riot Data Dragon and CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
+  dialog('How it works','<div class="details"><p>ARAM Mayhem · Patch '+esc(catalog.patch)+' · '+collection.count+' champions.</p><p>Press / to search offers by name or initials. Separate up to four with commas. Enter adds the preview to your comparison. Shift + Enter picks a single highlighted augment. Backspace in an empty search removes the last offer.</p><p>Select an augment or item row to fill the next slot. Select a filled slot to remove it. Empty slots take you to that list.</p><p>Ranks and tiers use the saved patch data. S-tier augments always appear first, with the best matches for your build and teams at the top. When comparing offers, only A and B picks can move into the matchup section below S. Three or four low-tier offers trigger a reroll hint.</p><p>Both teams use common builds for this patch. Tap an enemy portrait to set their build or flag healing. Auto uses their typical build until you enter items. Manual choices replace the typical build but keep observed items and effects. Adding teammates helps identify champion combos, team buffs and shared defenses to shred. Use My build to change your own path. Boots take one item slot. Upgrade an anti-heal component in place once the other five items are complete.</p><p>Your match stays in this browser. Map previews from Riot Games. Icons from Riot Data Dragon and CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
 }
 
 function closeList(input                 ){
   const list=input.closest('.lookup') .querySelector('.results')               
   list.hidden=true
+  if(input.dataset.find==='offers')offerTail(input)
   input.setAttribute('aria-expanded','false')
   input.removeAttribute('aria-activedescendant')
+}
+function offerTail(input                 ,name=''){
+  const tail=input.parentElement?.querySelector('.offer-tail')
+  if(!tail)return
+  const q=input.value
+  tail.textContent=''
+  if(q&&name.length>q.length&&name.toLowerCase().startsWith(q.toLowerCase())){
+    const prefix=document.createElement('span')
+    prefix.textContent=q
+    tail.append(prefix,name.slice(q.length))
+  }
+}
+function showOffers(input                 ,list            ){
+  const feed=loadFeed(state.me)
+  const {hits,batch,error}=offerIndex().lookup(input.value,offerContext(),4-state.offers.length)
+  const label=(name       ,rank        )=>augmentIcon(name)+'<span class="offer-name">'+esc(name)+'</span>'+
+    augmentBadge(rank&&feed?feed.tiers[rank-1]:'-',rank)
+  offerTail(input,hits[0]?.name)
+  if(batch.length){
+    const cards=batch.map(({term,name,rank})=>'<span class="offer-preview"><span class="offer-term">'+esc(term)+'</span>'+label(name,rank)+'</span>').join('')
+    list.innerHTML='<button class="offer-batch" type="button" id="offers0" data-do="compare-many" role="option" aria-selected="true" tabindex="-1">'+
+      cards+'<span class="offer-confirm">Compare '+batch.length+' offers '+icon('enter')+'</span></button>'
+  }else if(hits.length){
+    list.innerHTML=hits.map(({name,rank},i)=>'<button role="option" type="button" id="offers'+i+'" aria-selected="'+(i===0)+'" tabindex="-1" data-do="offers:'+esc(name)+'">'+
+      label(name,rank)+icon('enter')+'</button>').join('')+
+      '<div role="presentation" class="offer-keys"><span><kbd>Enter</kbd> Add</span><span><kbd>Shift + Enter</kbd> Pick</span><span>Use commas to compare</span></div>'
+  }else list.innerHTML='<p class="none" role="status">'+esc(error||'No match. Try a shorter name or initials.')+'</p>'
+  list.hidden=false
+  list.scrollTop=0
+  input.setAttribute('aria-expanded','true')
+  if(hits.length||batch.length)input.setAttribute('aria-activedescendant','offers0')
+  else input.removeAttribute('aria-activedescendant')
 }
 function show(input                 ){
   const kind=input.dataset.find ,q=input.value
   const list=input.closest('.lookup') .querySelector('.results')               
-  if(!q&&kind!=='bought')return closeList(input)
+  if(!q.trim()&&kind!=='bought')return closeList(input)
+  if(kind==='offers')return showOffers(input,list)
   const {me,picks,offers,bought}=state
   const naming=kind==='identify-name'
-  const choices=kind==='offers'||naming?offerCatalog().filter(name=>!picks.includes(name)&&(naming||!offers.includes(name))).map(name=>({id:name,name})):
+  const choices=naming?offerCatalog().filter(name=>!picks.includes(name)&&!offers.includes(name)).map(name=>({id:name,name})):
     kind==='seen'?Object.entries(items).filter(([id])=>!(state.allies.includes(editingEnemy)?state.allyItems:state.enemyItems)?.[editingEnemy]?.includes(id)).map(([id,name])=>({id,name})):
     kind==='bought'?Object.entries(items).filter(([id])=>!conflict(id,bought)&&!(me==='Cassiopeia'&&bootIds.includes(id))).map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name)):
     kind==='me'?champs:champs.filter(c=>![me,...state.enemies,...state.allies].includes(c.id))
-  const feed=kind==='offers'||naming?loadFeed(me):undefined
+  const feed=naming?loadFeed(me):undefined
   const offerRank=(name       )=>{const i=feed?.aug.indexOf(name)??-1;return feed&&i>=0?augmentBadge(feed.tiers[i],i+1):''}
   const found=search(choices,q).slice(0,kind==='bought'?200:6)
-  list.innerHTML=found.map((o,i)=>'<button role="option" type="button" id="'+kind+i+'" aria-selected="'+(i===0)+'" tabindex="-1" data-do="'+esc(kind+':'+o.id)+'">'+(kind==='offers'||naming?augmentIcon(o.name):portrait(o.id,kind==='bought'||kind==='seen'))+esc(o.name)+(feed?offerRank(o.name):'')+icon('enter')+'</button>').join('')||'<p class="none">'+(kind==='offers'?'No match in the reviewed augments.':'No matching results.')+'</p>'
+  list.innerHTML=found.map((o,i)=>'<button role="option" type="button" id="'+kind+i+'" aria-selected="'+(i===0)+'" tabindex="-1" data-do="'+esc(kind+':'+o.id)+'">'+(naming?augmentIcon(o.name):portrait(o.id,kind==='bought'||kind==='seen'))+esc(o.name)+(feed?offerRank(o.name):'')+icon('enter')+'</button>').join('')||'<p class="none">No matching results.</p>'
   list.hidden=false
   list.scrollTop=0
   input.setAttribute('aria-expanded','true')
@@ -3732,9 +3979,12 @@ function chooseStage(tab       ){
 }
 document.addEventListener('click',e=>{
   const b=(e.target               ).closest('button[data-do]')                     
-  if(!b)return
+  if(b)runAction(b,e.shiftKey)
+})
+function runAction(b                  ,quickPick=false){
   let [action,...parts]=b.dataset.do .split(':'),id=parts.join(':')
   const s=state
+  if(quickPick&&action==='offers')action='pick'
   if(action==='identify'&&s.detected?.[Number(id)]===''){
     return dialog(ordinals[Number(id)]+' augment','<div class="name-augment" data-index="'+Number(id)+'">'+
       '<p class="build-hint">Optional. Add a name to include its effects in your build.</p>'+field('identify-name','Search augments')+'</div>')
@@ -3866,8 +4116,12 @@ document.addEventListener('click',e=>{
     if(s.allies.length<4)focus='allies'
     fitOnly=false
   }
-  if(action==='offers'&&s.offers.length<4&&!s.offers.includes(id)){
-    s.offers.push(id)
+  if(action==='offers'||action==='compare-many'){
+    const input=document.querySelector                  ('input[data-find="offers"]')
+    if(!input)return
+    const add=action==='offers'?[id]:offerIndex().lookup(input.value,offerContext(),4-s.offers.length).batch.map(h=>h.name)
+    if(!add.length||s.offers.length+add.length>4||add.some(name=>s.offers.includes(name)||s.picks.includes(name)))return
+    s.offers.push(...add)
     fitOnly=false
     if(s.offers.length<4)focus='offers'
   }
@@ -3893,13 +4147,26 @@ document.addEventListener('click',e=>{
   }
   render()
   if(focus)focusSearch(focus)
+  else if(s.me&&stage==='augments'&&!matchMedia('(pointer: coarse)').matches&&
+    ['stage','clear','drop-offers','drop-picks','enemies','filter'].includes(action))focusSearch('offers')
   if(['me','pick','stage','confirm','buy','bought','drop-picks','drop-bought'].includes(action)||!state.me||(action==='enemies'&&s.enemies.length===5))window.scrollTo(0,0)
   if(action==='toggle-items')el('[data-do="toggle-items"]')?.focus({preventScroll:true})
-})
+}
 
 for(const event of ['input','focusin'])document.addEventListener(event,e=>{
   const t=e.target                    
   if(t.dataset?.find)show(t)
+})
+document.addEventListener('paste',e=>{
+  const input=e.target                    
+  if(input.dataset?.find!=='offers'||e.defaultPrevented)return
+  const lines=e.clipboardData?.getData('text/plain')||''
+  if(!/[\n\r\t]/.test(lines))return
+  e.preventDefault()
+  const value=lines.trim().replace(/[\n\r\t]+/g,', ')
+  if(value.length>input.maxLength)return
+  input.setRangeText(value,input.selectionStart??0,input.selectionEnd??0,'end')
+  show(input)
 })
 document.addEventListener('pointerdown',e=>{
   const t=e.target               
@@ -3911,7 +4178,17 @@ document.addEventListener('pointerdown',e=>{
 })
 document.addEventListener('keydown',e=>{
   const t=e.target                    
-  if(stage==='setup'&&(t.dataset.find==='enemies'||t.dataset.find==='allies')&&!t.value&&e.key==='Enter'&&!e.isComposing){
+  if(e.isComposing)return
+  const quick=t.dataset?.find==='offers'
+  if(quick&&e.key==='Backspace'&&!t.value&&state.offers.length&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    e.preventDefault()
+    const last=state.offers.at(-1)
+    const remove=[...document.querySelectorAll                   ('.offer-row [data-do^="drop-offers:"]')].find(b=>b.dataset.do==='drop-offers:'+last)
+    remove?.click()
+    return
+  }
+  if(quick&&e.key==='/'&&!t.value){e.preventDefault();return}
+  if(stage==='setup'&&(t.dataset.find==='enemies'||t.dataset.find==='allies')&&!t.value&&e.key==='Enter'){
     e.preventDefault();el('.advance').click();return
   }
   if(e.key==='/'&&state.me&&!modal.open&&t.dataset.find!=='offers'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
@@ -3927,20 +4204,25 @@ document.addEventListener('keydown',e=>{
     return
   }
   const list=t.closest('.lookup') .querySelector('.results')               
-  if(e.isComposing)return
-  if(e.key==='Escape'&&!modal.open){t.value='';closeList(t);t.blur();return}
+  if(e.key==='Escape'&&!modal.open){t.value='';closeList(t);if(!quick)t.blur();return}
   if(e.key==='Tab')closeList(t)
   if(list.hidden)return
   const options=[...list.querySelectorAll('button')]
   if(!options.length)return
   let i=options.findIndex(b=>b.ariaSelected==='true')
   if(i<0)i=0
-  if(e.key==='Enter'){e.preventDefault();options[i].click()}
+  if(e.key==='Enter'){
+    e.preventDefault()
+    if(quick&&e.shiftKey)runAction(options[i],true)
+    else if(!quick||!e.repeat)options[i].click()
+    return
+  }
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){
     e.preventDefault()
     options[i].ariaSelected='false'
     i=(i+(e.key==='ArrowDown'?1:-1)+options.length)%options.length
     options[i].ariaSelected='true'
+    if(quick)offerTail(t,options[i].querySelector('.offer-name')?.textContent||'')
     t.setAttribute('aria-activedescendant',options[i].id)
     options[i].scrollIntoView({block:'nearest'})
   }
