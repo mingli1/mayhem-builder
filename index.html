@@ -477,19 +477,53 @@ dialog .actions .textbtn{margin-right:auto}
 }
 
 
-.tab-connect{margin-top:16px;min-height:30px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:13px;color:var(--second);flex-wrap:wrap}
-.tab-connect .textbtn{min-height:32px;gap:7px}
-.tab-connect [role=status]{color:var(--accent);text-wrap:balance;text-align:center}
+.tab-connect{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;min-width:0}
+.connect-game{min-height:40px;gap:8px;font-size:14px;font-weight:650;padding-inline:16px;white-space:nowrap}
+.connect-game:hover{filter:brightness(.94)}
+.tab-connect [role=status]{color:var(--accent);text-wrap:balance;text-align:center;line-height:1.35}
+.tab-connect [data-scan=stop]{flex:none;white-space:nowrap}
+.start:not(.setup) .tab-connect{margin-top:23px}
+.start:not(.setup) .connect-game{min-height:46px;padding-inline:24px;border-radius:12px;font-size:15px}
+.setup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:480px;margin:0 auto 24px}
+.setup-head .change-me{margin:0;min-height:40px;text-align:left;overflow-wrap:anywhere}
+.setup-head .tab-connect{flex-shrink:0;max-width:65%}
+.match-controls{justify-self:end;display:grid;justify-items:stretch;gap:7px;min-width:0;max-width:100%;padding-block:8px}
+.match-controls .connect-game{width:100%;min-height:37px;font-size:13px;padding-inline:10px}
+.match-controls .tab-connect{gap:6px}
+.match-controls .tab-connect [role=status]{font-size:12px;white-space:pre-line}
+.match-controls .tab-connect [data-scan=stop]{font-size:12px;padding:8px}
+.match-controls .tools{justify-content:space-between}
 .slot.scanned{background:var(--tint);color:var(--accent);border:1px solid var(--accent);font-weight:700}
 .slot.scanned:hover,.slot.scanned:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .name-augment .results{position:relative;margin-top:6px;max-height:min(46svh,310px)}
 .sharing::before{content:"";display:inline-block;vertical-align:2px;margin-right:9px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--tint)}
-aside .tab-connect{margin:0 0 9px}
-aside .tab-connect:has(.sharing){margin:12px 0 0;gap:0 10px}
 @media(max-width:850px){
-  .game aside .tab-connect:has(.sharing){width:100%;order:-2;margin:0;justify-content:space-between;flex-wrap:nowrap}
-  .game aside .tab-connect .sharing{text-align:left;font-size:12px}
-  .game aside .tab-connect [data-scan=stop]{flex-shrink:0}
+  .match-controls{display:contents}
+  .match-controls .tab-connect{grid-column:2;grid-row:1}
+  .match-controls .connect-game{max-width:370px;min-height:40px;font-size:14px}
+  header .frame{grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);grid-template-rows:auto auto}
+  header{top:-52px}
+}
+@media(max-width:655px){
+  .match-controls .tab-connect{grid-column:1/-1;grid-row:2;gap:12px}
+  header .frame{grid-template-columns:1fr auto;grid-template-rows:auto auto auto}
+  header nav{grid-row:3}
+  header{top:-48px}
+}
+@media(max-width:540px){
+  .start:not(.setup) .connect-game{width:100%}
+  .setup-head{gap:8px;margin-bottom:18px}
+  .setup-head .change-me{gap:5px;font-size:13px}
+  .setup-head .connect-game{font-size:13px;padding-inline:10px}
+  .setup-head:has([role=status]){flex-direction:column}
+  .setup-head .tab-connect{max-width:100%}
+}
+@media(max-height:560px){
+  .setup-head{margin-bottom:10px}
+  .setup-head .change-me{margin:0}
+}
+@media(max-height:520px) and (max-width:850px) and (orientation:landscape){
+  header{top:-44px}
 }
 .tab-intro kbd{display:inline-flex;font-size:12px;width:auto;padding:0 6px;align-items:center;vertical-align:baseline}
 .tab-intro p{margin-top:12px}
@@ -3196,9 +3230,9 @@ let includeTabItems=true,includeTabSpells=false
 const displayIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="3.5" width="20" height="14" rx="3"/><path d="M12 18v3M8 21h8"/></svg>'
 const scanButton=(action       ,label       ,cls='textbtn')=>'<button type="button" class="'+cls+'" data-scan="'+action+'">'+label+'</button>'
 function tabControls(){
-  if(!shareStream&&!tabStatus)return scanButton('open',displayIcon+'Connect to game')
+  if(!shareStream&&!tabStatus)return scanButton('open',displayIcon+'Connect to game','primary connect-game')
   return '<span role="status" class="'+(shareStream?'sharing':'')+'">'+esc(tabStatus)+'</span>'+
-    scanButton('stop',shareStream?'Stop sharing':'Cancel')
+    scanButton('stop',shareStream?'Stop sharing':'Cancel','outline')
 }
 const tabControlRow=()=>'<div class="tab-connect">'+tabControls()+'</div>'
 function updateShareStatus(text       ){
@@ -3356,7 +3390,7 @@ function syncTab(frame         ,sync                               ){
   }
   const entering=!state.me||stage==='setup'
   const missing=9-next.enemies.length-next.allies.length
-  updateShareStatus((10-missing)+'/10 players · hold Tab to update')
+  updateShareStatus((10-missing)+'/10 players\nHold Tab to sync')
   if(!entering&&JSON.stringify(next)===JSON.stringify(state))return
   const list=app.querySelector('.auglist')
   const focus=editing instanceof HTMLInputElement?editing.dataset.find:''
@@ -3705,17 +3739,17 @@ function enemySetup(){
       btn('drop-enemies:'+id,icon('close'),'Remove '+name,'setup-remove')+'</div>'
     return btn('drop-'+kind+':'+id,portrait(id)+icon('close')+'<span class="enemy-name">'+esc(name)+'</span>','Remove '+name,'setup-enemy')
   }).join('')
-  return '<main class="start setup"><section>'+
+  return '<main class="start setup"><section><div class="setup-head">'+
     (allySetup?btn('switch-team',icon('back')+'Enemy team · '+state.enemies.length+' / 5','','change-me'):
       btn('change-me',icon('back')+portrait(state.me)+esc(champion(state.me) .name),'Change champion','change-me'))+
-    '<h1>'+(allySetup?'Who’s on your team?':'Who’s on the enemy team?')+'</h1>'+
+    tabControlRow()+'</div><h1>'+(allySetup?'Who’s on your team?':'Who’s on the enemy team?')+'</h1>'+
     '<p class="setup-note">'+(allySetup?(n?n+' of 4 teammates added.':'We checked <strong>'+pairingCount+' teammate pairings</strong>.<span>Add up to 4 allies to find items and augments that work well together.</span>') :n?n+' of 5 added. Tap a portrait to change their build.':
       'We checked recommendations across <strong>'+pairingCount+' champion matchups</strong>.<span>Skipping makes item and augment picks less accurate.</span>')+'</p>'+
     '<div class="setup-roster '+kind+'" aria-label="'+(allySetup?'My team':'Enemy team')+'">'+slots+'</div>'+
     (n<limit?field(kind,allySetup?'Search teammates':n?'Add another enemy':'Search enemy champions'):'')+
     (allySetup?'':loadoutRow())+
     (!allySetup?btn('switch-team',icon('users')+'<span>'+(state.allies.length?'My team · '+state.allies.length+' / 4':'Add my team for even more accurate picks')+'</span>','','textbtn add-team'):'')+
-    btn('stage:augments',((n||state.allies.length||state.enemies.length)?'See augments':'Skip for now')+icon('right'),'',n||state.allies.length||state.enemies.length?'primary advance':'textbtn advance')+tabControlRow()+
+    btn('stage:augments',((n||state.allies.length||state.enemies.length)?'See augments':'Skip for now')+icon('right'),'',n||state.allies.length||state.enemies.length?'primary advance':'textbtn advance')+
     '</section></main>'
 }
 function buildLabel(id       ){
@@ -3781,9 +3815,10 @@ function slotGroup(tab                   ,source            ){
 function playerBar(source            ){
   return '<header><div class="frame">'+
     '<div class="identity">'+portrait(state.me)+'<strong>'+esc(champion(state.me) .name)+'</strong></div>'+
-    '<nav aria-label="Match loadout">'+slotGroup('augments',source)+slotGroup('items',source)+'</nav><div class="tools">'+
+    '<nav aria-label="Match loadout">'+slotGroup('augments',source)+slotGroup('items',source)+'</nav>'+
+    '<div class="match-controls">'+tabControlRow()+'<div class="tools">'+
     btn('info',icon('info'),'How it works','iconbtn')+btn('theme',icon(light?'moon':'sun'),light?'Dark mode':'Light mode','iconbtn')+
-    btn('reset',icon('restart')+'New game','','outline')+'</div></div></header>'
+    btn('reset',icon('restart')+'New game','','outline')+'</div></div></div></header>'
 }
 
 function teamBox(source            ){
@@ -3887,7 +3922,7 @@ function dashboard(){
   const change=aug?(augmentTimeline(state).length===maxPicks?'':btn('stage:items','Go to items'+icon('right'),'','forward')):btn('stage:augments',icon('spark')+(augmentTimeline(state).length===maxPicks?'View augments':'Next augment')+icon('right'),'','forward next')
   return playerBar(source)+'<main class="frame game"><section class="main-view">'+
     (aug?augmentsView(source):itemView(source,feed))+'</section>'+teamBox(source)+
-    '<aside>'+change+tabControlRow()+tipList(source)+'<div class="foot">'+textBtn('info','Mayhem Builder · Patch '+catalog.patch)+
+    '<aside>'+change+tipList(source)+'<div class="foot">'+textBtn('info','Mayhem Builder · Patch '+catalog.patch)+
     (saveError?' · Storage unavailable':'')+'</div></aside></main>'
 }
 function render(){
