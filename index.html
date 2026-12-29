@@ -339,6 +339,16 @@ nav{display:flex;align-items:flex-start;gap:26px;--slot:39px;--gap:6px}
 .setup h1{margin-bottom:14px}
 .setup-note{color:var(--second);font-size:15px;text-wrap:balance}
 .setup-note span{display:block}
+.setup .add-team{margin:17px auto 0;min-height:30px;gap:7px;color:var(--accent);font-size:14px;text-wrap:balance}
+.setup .add-team+.advance{margin-top:10px}
+@media(max-width:365px){.setup .add-team span{max-width:190px}}
+.setup .setup-roster.allies{grid-template-columns:repeat(4,minmax(0,1fr));max-width:320px}
+.ally-box{margin-top:14px}
+.ally-toggle{width:100%;gap:7px;min-height:28px;justify-content:flex-start}
+.ally-toggle svg:last-child{margin-left:auto}
+.ally-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.ally-box .roster{gap:14px}
+@media(max-width:850px){.ally-box{margin-top:0}}
 .setup-roster{margin:30px auto 22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;max-width:400px;--size:clamp(41px,11vw,52px);min-height:calc(var(--size) + 25px)}
 .setup-enemy{position:relative;flex-direction:column;gap:6px}
 .setup-enemy .pic,.vacant{width:var(--size);height:var(--size)}
@@ -427,8 +437,8 @@ const exclusive=[bootIds.join(' '),'3036 3033 6694 3071 3302','3135 3137 3302 80
 
 const maxPicks=6
                                       
-                                                                                                                                                                                         
-const empty=()      =>({me:'',picks:[],offers:[],bought:[],enemies:[]})
+                                                                                                                                                                                                                                            
+const empty=()      =>({me:'',picks:[],offers:[],bought:[],enemies:[],allies:[]})
 const contains=(list       ,id       )=>list.split(' ').includes(id)
 function conflict(id       ,bought         ){
   return bought.includes(id)||exclusive.some(group=>contains(group,id)&&bought.some(x=>contains(group,x)))
@@ -669,7 +679,7 @@ const flexCarry=muSet('Jax Kayle Shyvana Teemo TwistedFate Udyr XinZhao')
 const denyAutos=muSet('Jax Nilah Shen Teemo')
 const preferMagic=['ADAPt','Upgrade Stormsurge',"Upgrade Zhonya's",'Marksmage','Big Brain']
 const preferPhysical=['escAPADe','Upgrade Collector','Upgrade Infinity Edge','Upgrade Ravenous Hydra',"Upgrade Death's Dance",'Upgrade Sundered Sky']
-function damageRoute(s      ,profiles              ){
+function damageRoute(s      ,profiles              ,allied              ={}){
   const {me,bought,picks,enemies}=s
   const flex=spellFlex.has(me)||flexCarry.has(me)
   const result=(mode           ,reason='')=>({mode,reason,flex})
@@ -700,7 +710,128 @@ function damageRoute(s      ,profiles              ){
     return result('AP','Bypass armor on '+names(armor))
   }
   if(delta<=-1.6)return result('AD','Bypass magic resist on '+names(mr))
+  // Use allied damage only as a tie-breaker. Don't steer into the enemy's
+  // defenses, attack denial, or away from an existing purchase or augment.
+  const allies=Object.values(allied)
+  const count=(kind          )=>allies.filter(p=>p.kind===kind).length
+  if(count('AD')>=3&&delta>=0)return result('AP','Add magic damage alongside '+count('AD')+' AD allies')
+  if(count('AP')>=3&&delta<=0&&!denied.length)return result('AD','Add physical damage alongside '+count('AP')+' AP allies')
   return result()
+}
+
+const teamShielders=muSet('Ivern Janna Karma Lulu Lux Milio Morgana Orianna Rakan Renata Seraphine Shen Sona Taric Thresh Yuumi')
+const teamCarvers=new Set([...muCleaver,...muSet('Belveth Graves Jayce Kayn Lucian MissFortune Senna Viego Yorick')])
+const teamCasters=new Set([...burnMages,...sustainedCasters,...muSet('Azir Fiddlesticks Gwen Ryze Vladimir')])
+const knockupSetup=muSet('Alistar Blitzcrank Braum Chogath Diana Gragas JarvanIV Janna LeeSin Malphite MonkeyKing Nami Nautilus Ornn Rakan RekSai Rell Sion Vi Zac')
+const ballCarriers=muSet('Amumu Diana JarvanIV Malphite MonkeyKing Nocturne Rakan Rell Vi Zac')
+const areaSetup=muSet('Amumu Diana Galio JarvanIV Leona Malphite MonkeyKing Neeko Orianna Rakan Rell Seraphine Zac')
+const areaFollow=muSet('Brand Fiddlesticks Gangplank Katarina Kennen Lux MissFortune Nunu Rumble Samira Velkoz Viktor Ziggs Zyra')
+const groupName=(ids         )=>ids.slice(0,2).map(muName).join(' and ')
+
+// Only recorded ally purchases count as existing team-wide effects.
+// A common build alone should never rule out an item.
+function teamAdvice(s      ,allied              ,foes              ){
+  const names=Object.keys(allied)
+  const suggestions                                      =[]
+  const hints                      ={}
+  const covered=new Set        ()
+  const result={suggestions,hints,covered}
+  if(!names.length||!s.me)return result
+  const {me,bought,damage,picks,enemies}=s
+  const allies=(kind          )=>names.filter(id=>allied[id].kind===kind)
+  const ad=allies('AD'),ap=allies('AP'),tanks=allies('Tank')
+  const attackers=names.filter(id=>allied[id].autos&&id!=='Jhin')
+  const backline=names.filter(id=>!tanks.includes(id)&&(muMarksmen.has(id)||muLongRange.has(id)))
+  const frontline=names.filter(id=>tanks.includes(id)||muBrawlers.has(id)||muDive.has(id))
+  const protectors=names.filter(id=>teamShielders.has(id)||teamHealers.has(id))
+  const support=muSupport.has(me)&&!offensiveBuild(bought,damage)
+  const tank=isFrontline(me,bought,damage)
+  const physical=(damage||buildDamage(me,bought))==='AD'
+  const magic=muThreats(enemies,muMagic,foes)
+  const dive=muMatch(enemies,muDive)
+  const poke=muMatch(enemies,muPoke)
+  const shield=teamShielders.has(me)||picks.includes('Sonata')
+  const aid=shield||teamHealers.has(me)
+  const launcher=muMatch(names,knockupSetup)[0]
+  const carrier=muMatch(names,ballCarriers)[0]
+  const engager=muMatch(names,areaSetup)[0]
+  const follow=muMatch(names,areaFollow)[0]
+  if(!picks.includes('Back To Basics')){
+    if(me==='Yasuo'&&launcher){
+      hints['Ultimate Recursion']='Follow up more of '+muName(launcher)+'’s knockups'
+      hints['Final Form']='Stay in the fight after following '+muName(launcher)+' in'
+    }else if(knockupSetup.has(me)&&names.includes('Yasuo')&&['Malphite','Ornn','MonkeyKing','Nami','Braum','Vi','Diana','Sion'].includes(me)){
+      hints['Ultimate Recursion']='Set up more knockups for Yasuo'
+    }else if(me==='Orianna'&&carrier){
+      hints['Ultimate Recursion']='Have Shockwave ready for '+muName(carrier)+'’s engage'
+    }else if(areaFollow.has(me)&&engager){
+      hints['Ultimate Recursion']='Follow '+muName(engager)+'’s engage with your ult'
+    }else if(areaSetup.has(me)&&follow){
+      hints['Ultimate Recursion']='Set up more ults for '+muName(follow)
+    }
+  }
+  if(muOnHit.has(me)&&!tank&&physical&&backline.length>=2&&names.length===4&&!frontline.length){
+    hints['Scoped Weapons']='Keep your distance without a frontline'
+    hints['Tap Dancer']='Kite between attacks without a frontline'
+  }
+  const add=(id       ,reason       )=>{
+    if(!covered.has(id)&&!conflict(id,bought))suggestions.push({id,reason,team:true})
+  }
+  for(const ally of names)for(const id of s.allyItems?.[ally]||[]){
+    if(['3071','8010','8020'].includes(id))covered.add(id)
+  }
+  if(!tank&&!support&&physical&&teamCarvers.has(me)&&ad.length>=2){
+    add('3071','Shred armor for '+groupName(ad))
+  }
+  if(!tank&&!support&&!physical&&teamCasters.has(me)&&ap.length>=2){
+    add('8010','Shred magic resist for '+groupName(ap))
+  }
+  if(tank&&ap.length>=2&&magic.length&&!picks.includes('Armored Impact')){
+    add('8020','Amplify nearby magic damage for '+groupName(ap))
+  }
+  if((tank||support)&&dive.length&&backline.length){
+    if(backline.length>=2)add('3190','Shield '+groupName(backline)+' against '+muName(dive[0]))
+    if(tank)add('3109','Protect '+muName(backline[0])+' from '+muName(dive[0]))
+    hints['Divine Intervention']='Protect '+groupName(backline)+' against dives'
+  }
+  if(tank&&protectors.length&&magic.length&&!picks.includes('Armored Impact')){
+    add('3065','Strengthen healing or shields from '+muName(protectors[0]))
+  }
+  if(aid){
+    if(support){
+      const attackBuff=()=>add('3504','Boost attack speed for '+groupName(attackers))
+      const spellBuff=()=>add('6616','Boost spells for '+groupName(ap))
+      if(attackers.length&&attackers.length>=ap.length)attackBuff()
+      if(ap.length)spellBuff()
+      if(attackers.length&&attackers.length<ap.length)attackBuff()
+      if(poke.length>=2)add('3107','Heal '+groupName(names)+' between volleys')
+    }
+    if(frontline.length){
+      hints['Sonic Boom']='Slow enemies around '+muName(frontline[0])+' on engage'
+      if(shield)hints['Sound Barrier']='Speed up '+muName(frontline[0])+' on engage'
+      hints["Windspeaker's Blessing"]='Give '+muName(frontline[0])+' resists on engage'
+    }
+    if(names.length>=2){
+      hints['Group Hug']='Spread your heal or shield to nearby allies'
+      hints['Spirit Bomb']='Build up healing for your lowest-health ally'
+    }
+    if(backline.length){
+      const target=muName(backline[0])
+      hints['All For You']='Stronger heals and shields for '+target
+      if(dive.length)hints["Windspeaker's Blessing"]='Protect '+target+' from '+muName(dive[0])
+      if(attackers.length)hints['Empowered By The Faithful']='Gain devotion from '+muName(attackers[0])+'’s damage'
+    }
+  }
+  if(attackers.length>=2||poke.length&&backline.length>=2){
+    hints['Searing Dawn']='Mark targets for '+groupName(attackers.length>=2?attackers:backline)
+  }
+  if((ad.length>=2||ap.length>=2)&&!picks.includes('Tickle Monster')){
+    const physicalTeam=ad.length>ap.length
+    if(ad.length===ap.length)hints.Erosion='Shred both resists for your team'
+    else hints.Erosion='Shred '+(physicalTeam?'armor':'magic resist')+' for '+groupName(physicalTeam?ad:ap)
+  }
+  if(poke.length>=2&&names.length>=2&&!protectors.length)hints.Sonata='Help your team recover between volleys'
+  return result
 }
 
 function routeAugments(s      ,mode           ){
@@ -1343,17 +1474,23 @@ function patchIndex(extra                      ,rarityMap                      ,
     const enemies=input.enemies||[]
     const profiles=Object.fromEntries(enemies.filter(id=>roster[id]||input.enemyItems?.[id]?.length||input.enemyEffects?.[id]?.length)
       .map(id=>[id,{...profile(id,input.enemyItems?.[id]),...healingProfile(id,input.enemyItems?.[id]||[],input.enemyEffects?.[id]||[],roster[id]?.aug||[])}]))
-    const route=damageRoute({...input,enemies},profiles)
-    const s={...input,enemies,damage:route.mode||input.damage}
+    const allies=[...new Set(input.allies||[])].filter(id=>id!==input.me&&!enemies.includes(id)&&Object.hasOwn(roster,id)).slice(0,4)
+    const allied=Object.fromEntries(allies.map(id=>[id,profile(id,input.allyItems?.[id])]))
+    const route=damageRoute({...input,enemies},profiles,allied)
+    const s={...input,enemies,allies,damage:route.mode||input.damage}
+    const team=teamAdvice(s,allied,profiles)
     const onHit=s.picks.includes('Tickle Monster')?onHitPlan(s,profiles):undefined
     const apKatarina=!onHit&&s.me==='Katarina'&&!isFrontline(s.me,s.bought,s.damage)&&(s.damage||buildDamage(s.me,s.bought))==='AP'
     const focused=route.mode==='AD'||route.mode==='AP'
     const fit=routeAugments(s,route.mode)
-    const hints={...fit,...augmentHints(s.me,enemies,s.bought,s.picks,s.damage,profiles)}
+    const hints={...fit,...augmentHints(s.me,enemies,s.bought,s.picks,s.damage,profiles),...team.hints}
     const tierFor=feed?(name       )=>feed.tiers[feed.aug.indexOf(name)]:undefined
     const priority=priorityAugments(s.me,enemies,s.bought,s.picks,s.damage,profiles,tierFor)
     const pathPicks=Object.keys(fit).filter(n=>!s.picks.includes(n)&&!priority.includes(n)&&['S','A','B'].includes(tierFor?.(n)||''))
     priority.splice(onHit?0:2,0,...pathPicks.slice(0,2))
+    const teamPicks=Object.keys(team.hints).filter(n=>!s.picks.includes(n)&&!priority.includes(n)&&['S','A','B'].includes(tierFor?.(n)||''))
+      .sort((a,b)=>feed .aug.indexOf(a)-feed .aug.indexOf(b))
+    priority.splice(2,0,...teamPicks.slice(0,2))
     const entries=(feed?.aug||[]).map((name,i)=>({...augment(name),tier:feed?.tiers[i]??'–',position:i+1                    ,
       reason:Object.hasOwn(hints,name)?hints[name]:''}))
     const ownsWounds=s.bought.some(id=>woundIds.has(id))
@@ -1361,7 +1498,7 @@ function patchIndex(extra                      ,rarityMap                      ,
     const skipRift=s.bought.includes('6653')
     const skipGuiseItem=(id       )=>(id==='6653'&&skipBurn)||(id==='4633'&&skipRift)
     const shown=new Set        ()
-    const blocked=(id       )=>skipGuiseItem(id)||(onHit&&!onHit.has(id))||(focused&&!pathFits(id,route.mode ))||
+    const blocked=(id       )=>team.covered.has(id)||skipGuiseItem(id)||(onHit&&!onHit.has(id))||(focused&&!pathFits(id,route.mode ))||
       (apKatarina&&!grantsAP(id))||bootIds.includes(id)||shown.has(id)||conflict(id,s.bought)||(ownsWounds&&woundIds.has(id))
     const targets=burstTargets(enemies,profiles)
     const burst=burstPath(s.me,s.bought,s.damage,targets)
@@ -1372,17 +1509,31 @@ function patchIndex(extra                      ,rarityMap                      ,
       priorityItems.push({kind:'priority',id,name:catalogItems[id],reason,source})
     }
     const destiny=onHit?[]:destinyOptions(s.me,s.bought,s.picks,s.damage,enemies,profiles)
+    const buff=team.suggestions.find(x=>['3504','6616'].includes(x.id))
+    if(buff&&destiny.some(x=>['3504','6616','6621'].includes(x.id))){
+      const alternate=destiny.find(x=>x.id!==buff.id) 
+      destiny.splice(0,destiny.length,buff,alternate)
+    }
     if(destiny.length)promote(destiny[0].id,destiny[0].reason,'Weapon of Destiny')
     for(const pick of onHit?[]:[...s.picks].reverse()){
       const id=upgradedItem(pick,s.me,s.bought,s.damage,enemies,profiles)
       if(id)promote(id,pick,'Augment')
     }
     if(destiny.length>1)promote(destiny[1].id,destiny[1].reason,'Weapon of Destiny')
-    const matchup                                                                                             =[]
+    const matchup                                                                                                           =[]
     if(s.bought.length<6&&!onHit){
       // Reserve at least two slots for alternatives from the champion's builds.
       const synergy=augmentItems(s).filter(x=>!blocked(x.id)).slice(0,1)
-      for(const counter of [...synergy,...counters(s.me,enemies,s.bought,s.damage,profiles,s.picks,skipBurn)]){
+      const responses=counters(s.me,enemies,s.bought,s.damage,profiles,s.picks,skipBurn)
+      const teamChoice=team.suggestions.find(x=>!blocked(x.id))
+      const candidates=[...synergy,...responses]
+      if(teamChoice){
+        const important=synergy.length||responses[0]?.augment||responses[0]?.id==='3084'||responses[0]?.id==='3157'
+        const double=responses.findIndex(x=>x.id===teamChoice.id)
+        if(double>=0) candidates.splice(synergy.length+double,1)
+        candidates.splice(important?1:0,0,teamChoice)
+      }
+      for(const counter of candidates){
         const id=offerId(counter.id)
         if(!catalogItems[id]||blocked(id)||matchup.some(x=>x.id===id))continue
         matchup.push({kind:'matchup',...counter,id,name:catalogItems[id]})
@@ -1438,7 +1589,7 @@ function patchIndex(extra                      ,rarityMap                      ,
       const rank=matchup.findIndex(m=>m.id===c.id)
       const counter=matchup[rank]
       const opener=rushRylai&&c.id==='3116'?(s.me==='Brand'?'Keep enemies slowed with Blaze':'Keep enemies in range of your Q'):''
-      return {...c,counterRank:rank+1,opener,reason:onHit?.get(c.id)||opener||counter?.reason||c.reason,augment:counter?.augment,conditional:counter?.conditional}
+      return {...c,counterRank:rank+1,opener,reason:onHit?.get(c.id)||opener||counter?.reason||c.reason,augment:counter?.augment,conditional:counter?.conditional,team:counter?.team}
     })
     const situational                                          =[]
     if(s.bought.length<6){
@@ -1454,7 +1605,8 @@ function patchIndex(extra                      ,rarityMap                      ,
     const bootOrder=(feed?.boots||[]).map(name=>ids.get(normalize(name))||'').filter(id=>bootIds.includes(id))
     const boots=bootChoices(s.me,enemies,s.bought,s.damage,profiles,s.picks,bootOrder)
     const upgrades=onHit?[]:antiHealUpgrades(s).filter(x=>!apKatarina||grantsAP(x.id))
-    return {entries,choices,situational,priority,boots,upgrades,apKatarina,skipGuiseItem,burst:burst.length>0,route,focused,onHit:!!onHit}
+    const skipSourceItem=(id       )=>skipGuiseItem(id)||team.covered.has(id)
+    return {entries,choices,situational,priority,boots,upgrades,apKatarina,skipGuiseItem,skipSourceItem,burst:burst.length>0,route,focused,onHit:!!onHit}
   }
   return {options,augment,itemId,profile}
 }
@@ -1474,7 +1626,7 @@ const champs                                       =catalog.champions.map((c    
 const champion=(id       )=>champs.find(c=>c.id===id)
 const rarities                      ={S:'Silver',G:'Gold',P:'Prismatic'}
 const key='mayhem-builder.v1'
-let stage='augments',teamOpen=false,fitOnly=false
+let stage='augments',teamOpen=false,fitOnly=false,allySetup=false,allyOpen=false
 let showAllItems=false
 let state=empty(),rarity='',light=false,saveError=false
 const el=(q       )=>document.querySelector(q)               
@@ -1526,7 +1678,14 @@ function restore(){
     if(!unique([...s.picks,...s.offers])||![...s.picks,...s.offers].every(n=>typeof n==='string'&&n.length>0&&n.length<=110))return
     const used=new Set([s.me])
     const team=(v        ,n       )=>Array.isArray(v)?v.filter(id=>champion(id)&&!used.has(id)&&used.add(id)).slice(0,n):[]
-    state={me:s.me,picks:s.picks,offers:s.offers,bought:s.bought,enemies:team(s.enemies,5)}
+    state={me:s.me,picks:s.picks,offers:s.offers,bought:s.bought,enemies:team(s.enemies,5),allies:team(val.teamVersion===1?s.allies:[],4)}
+    allyOpen=state.allies.length>0
+    allySetup=!!val.allySetup
+    state.allyItems={}
+    for(const id of state.allies){
+      const seen=s.allyItems?.[id]
+      if(Array.isArray(seen))state.allyItems[id]=[...new Set        (seen.filter(x=>typeof x==='string'&&Object.hasOwn(items,x)))].slice(0,6)
+    }
     if(s.damage==='AD'||s.damage==='AP'||s.damage==='Tank')state.damage=s.damage
     state.enemyItems={}
     state.enemyEffects={}
@@ -1536,12 +1695,12 @@ function restore(){
       const seen=s.enemyItems?.[id]
       if(Array.isArray(seen))state.enemyItems[id]=[...new Set        (seen.filter(x=>typeof x==='string'&&Object.hasOwn(items,x)))].slice(0,6)
     }
-    stage=val.stage==='setup'&&state.enemies.length<5&&!s.picks.length&&!s.bought.length?'setup':
+    stage=val.stage==='setup'&&!s.picks.length&&!s.bought.length?'setup':
       val.stage==='items'||(!val.stage&&s.picks.length&&!s.offers.length)?'items':'augments'
   }catch{ state=empty() }
 }
 function save(){
-  try{localStorage.setItem(key,JSON.stringify({state,rarity,light,stage}))}catch{saveError=true}
+  try{localStorage.setItem(key,JSON.stringify({state,rarity,light,stage,allySetup,teamVersion:1}))}catch{saveError=true}
 }
 const shapes                      ={
 bag:'<rect x="4" y="6.5" width="16" height="14.5" rx="3"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',
@@ -1596,34 +1755,38 @@ function home(){
   return '<main class="start"><section><h1>What champion are you playing?</h1>'+field('me','Search champions')+'</section></main>'
 }
 function enemySetup(){
-  const n=state.enemies.length
-  const slots=Array.from({length:5},(_,i)=>{
-    const id=state.enemies[i]
+  const kind=allySetup?'allies':'enemies',n=state[kind].length,limit=allySetup?4:5
+  const slots=Array.from({length:limit},(_,i)=>{
+    const id=state[kind][i]
     if(!id)return '<span class="vacant">'+(i+1)+'</span>'
     const name=champion(id) .name
-    return btn('drop-enemies:'+id,portrait(id)+icon('close')+'<span class="enemy-name">'+esc(name)+'</span>','Remove '+name,'setup-enemy')
+    return btn('drop-'+kind+':'+id,portrait(id)+icon('close')+'<span class="enemy-name">'+esc(name)+'</span>','Remove '+name,'setup-enemy')
   }).join('')
   return '<main class="start setup"><section>'+
-    btn('change-me',icon('back')+portrait(state.me)+esc(champion(state.me) .name),'Change champion','change-me')+
-    '<h1>Who’s on the enemy team?</h1>'+
-    '<p class="setup-note">'+(n?'Add more enemies or continue with '+n+' of 5.':
+    (allySetup?btn('switch-team',icon('back')+'Enemy team · '+state.enemies.length+' / 5','','change-me'):
+      btn('change-me',icon('back')+portrait(state.me)+esc(champion(state.me) .name),'Change champion','change-me'))+
+    '<h1>'+(allySetup?'Who’s on your team?':'Who’s on the enemy team?')+'</h1>'+
+    '<p class="setup-note">'+(allySetup?(n?n+' of 4 teammates added.':'We checked <strong>29,756 teammate pairings</strong>.<span>Add up to 4 allies to find items and augments that work well together.</span>') :n?'Add more enemies or continue with '+n+' of 5.':
       'We checked recommendations across <strong>29,756 champion matchups</strong>.<span>Skipping makes item and augment picks less accurate.</span>')+'</p>'+
-    '<div class="setup-roster" aria-label="Enemy team">'+slots+'</div>'+
-    field('enemies',n?'Add another enemy':'Search enemy champions')+
-    btn('stage:augments',(n?'See augments':'Skip for now')+icon('right'),'',n?'primary advance':'textbtn advance')+
+    '<div class="setup-roster '+kind+'" aria-label="'+(allySetup?'My team':'Enemy team')+'">'+slots+'</div>'+
+    (n<limit?field(kind,allySetup?'Search teammates':n?'Add another enemy':'Search enemy champions'):'')+
+    (!allySetup?btn('switch-team',icon('users')+'<span>'+(state.allies.length?'My team · '+state.allies.length+' / 4':'Add my team for even more accurate picks')+'</span>','','textbtn add-team'):'')+
+    btn('stage:augments',((n||state.allies.length||state.enemies.length)?'See augments':'Skip for now')+icon('right'),'',n||state.allies.length||state.enemies.length?'primary advance':'textbtn advance')+
     '</section></main>'
 }
 function enemyMember(id       ){
-  const name=champion(id) .name,seen=state.enemyItems?.[id]||[]
+  const ally=state.allies.includes(id)
+  const name=champion(id) .name,seen=(ally?state.allyItems:state.enemyItems)?.[id]||[]
   const profile=patch.profile(id,seen)
   const label=profile.kind==='Support'?'Supp':profile.crit&&profile.kind==='AD'?'Crit':profile.kind
   return '<div class="member enemy-member'+(seen.length||state.enemyEffects?.[id]?.length?' observed':'')+'">'+
     btn('inspect:'+id,portrait(id)+'<span>'+label+'</span>',name+' · '+(seen.length?'Observed':'Typical')+' '+label+' · Edit items','inspect')+
-    btn('drop-enemies:'+id,icon('close'),'Remove '+name,'remove-enemy')+'</div>'
+    btn((ally?'drop-allies:':'drop-enemies:')+id,icon('close'),'Remove '+name,'remove-enemy')+'</div>'
 }
 function enemyDialog(id       ){
   editingEnemy=id
-  const seen=state.enemyItems?.[id]||[],feed=loadFeed(id)
+  const ally=state.allies.includes(id)
+  const seen=(ally?state.allyItems:state.enemyItems)?.[id]||[],feed=loadFeed(id)
   const effects=state.enemyEffects?.[id]||[]
   const buttons=healingEffects.map(name=>'<button type="button" class="effect" data-do="effect:'+name+'" aria-pressed="'+effects.includes(name)+'">'+
     (name==='Heavy healing'?icon('plus'):augmentIcon(name))+name+'</button>').join('')
@@ -1636,7 +1799,7 @@ function enemyDialog(id       ){
     (seen.length?'<div class="seen-row">'+seen.map(selection).join('')+'</div>':'')+
     (seen.length<6?(suggestions.length?'<h3 class="seen-title">Common items</h3><div class="seen-row">'+suggestions.map(selection).join('')+'</div>':'')+
       field('seen','Search items'):'')+
-    '<h3 class="seen-title">Healing &amp; augments</h3><div class="effect-list">'+buttons+'</div>'+
+    (ally?'':'<h3 class="seen-title">Healing &amp; augments</h3><div class="effect-list">'+buttons+'</div>')+
     (effects.includes('Weapon of Destiny')?'<p class="destiny-hint">Enter legendary items in order. Only the first gets the upgrade.</p>':'')+
     '<div class="actions">'+(seen.length||effects.length?textBtn('auto-enemy','Use typical build'):'')+btn('close','Done','','primary')+'</div>')
 }
@@ -1667,14 +1830,20 @@ function playerBar(){
 
 function teamBox(source            ){
   const count=state.enemies.length,label=count?count+' / 5':'Optional'
+  const friends=state.allies.length
+  const allyBox='<div class="squad ally-box"><button type="button" class="textbtn ally-toggle" data-do="my-team" aria-expanded="'+allyOpen+'">'+
+    icon('users')+(friends?'My team · '+friends+' / 4':'Add my team')+icon('down')+'</button>'+
+    (count===5&&!friends&&!allyOpen?'<p class="edit-hint">Add teammates for even more accurate picks.</p>':'')+
+    (allyOpen?((friends?'<div class="roster">'+state.allies.map(enemyMember).join('')+'</div><p class="edit-hint">Tap a teammate to add items.</p>':'')+
+      (friends<4?field('allies','Add teammate'):'')):'')+'</div>'
   const roster=count?'<div class="roster">'+state.enemies.map(enemyMember).join('')+'</div><p class="edit-hint">Tap a portrait to add items or healing.</p>':''
   const auto=(!state.damage&&source.route.mode)||(isFrontline(state.me,state.bought)?'Tank':buildDamage(state.me,state.bought))
   const hint=source.route.reason?'<p class="edit-hint">'+esc(source.route.reason)+'</p>':''
-  const damage=state.enemies.length||source.route.flex||state.damage?'<div class="spread dmg"><h3>My build</h3><div class="tabs">'+['','AD','AP','Tank'].map(d=>btn('damage:'+d,d||'Auto ('+auto+')','','tab '+((state.damage||'')===d?'active':''))).join('')+'</div></div>'+hint:''
+  const damage=state.enemies.length||friends||source.route.flex||state.damage?'<div class="spread dmg"><h3>My build</h3><div class="tabs">'+['','AD','AP','Tank'].map(d=>btn('damage:'+d,d||'Auto ('+auto+')','','tab '+((state.damage||'')===d?'active':''))).join('')+'</div></div>'+hint:''
   return '<section class="teams panel '+(teamOpen?'open':'')+'"><div class="spread section-title"><h2>Enemy team</h2><span class="count">'+label+'</span></div>'+
-    '<button type="button" data-do="teams" class="mobile-team" aria-expanded="'+teamOpen+'">'+icon('users')+'Enemy team <span>'+label+'</span>'+icon('down')+'</button>'+
+    '<button type="button" data-do="teams" class="mobile-team" aria-expanded="'+teamOpen+'">'+icon('users')+'Teams <span>'+(count||friends?count+' '+(count===1?'enemy':'enemies')+' · '+(friends?friends+(friends===1?' ally':' allies'):'Add my team'):'Optional')+'</span>'+icon('down')+'</button>'+
     (state.enemies.length?'':'<p class="team-hint">Add enemies for better recommendations.</p>')+
-    '<div class="team-fields">'+'<div class="squad enemies">'+roster+(count<5?field('enemies','Add enemy'):'')+'</div>'+damage+'</div></section>'
+    '<div class="team-fields">'+'<div class="squad enemies">'+roster+(count<5?field('enemies','Add enemy'):'')+'</div>'+allyBox+damage+'</div></section>'
 }
                                                  
 function augmentsView(source            ){
@@ -1734,17 +1903,17 @@ function itemView(source            ,feed                   ){
   }
   const list=source.choices.map((choice,i)=>{
     const {id,kind,reason}=choice
-    const label=choice.augment?'Augment':state.enemies.length?'Matchup':'Build'
+    const label=choice.augment?'Augment':choice.team?'Team':state.enemies.length?'Matchup':'Build'
     const coreLabel=choice.kind!=='core'?'':source.burst?'Burst build':source.apKatarina?'AP build':source.focused?source.route.mode+' build':feed?.paths.length?'Core build '+(choice.index+1):'Item list · #'+(choice.index+1)
     const detail=choice.opener||choice.counterRank||reason==='Anti-heal component'?esc(reason):coreLabel
     const note=source.onHit?'<b>Tickle Monster</b> · '+esc(reason):choice.kind==='priority'?'<b>'+esc(choice.source)+'</b> · '+esc(reason):
       i===0&&kind==='core'?'<b>Recommended</b> · '+detail:
-      choice.counterRank?'<b>'+(kind==='core'?coreLabel:label)+'</b> · '+detail:detail
+      choice.counterRank?'<b>'+(kind==='core'&&!choice.team?coreLabel:label)+'</b> · '+detail:detail
     return btn('buy:'+id,portrait(id,true)+'<span class="copy"><strong>'+esc(items[id])+'</strong><small>'+note+'</small></span>'+icon('plus'),'','itemrow '+(i===0?'first ':'')+kind+(choice.counterRank?' counter-'+choice.counterRank:''))
   }).join('')
   const boots=bootView(source.boots)
   const rows=n<6?list||'<p class="notice">No more matching core items.</p>':'<p class="notice">Select a filled item slot to change your build.</p>'
-  return heading+rows+boots+situationalItems(source.situational)+(feed&&!source.apKatarina&&!source.burst&&!source.focused&&!source.onHit?sourceBuilds(feed,source.skipGuiseItem):'')
+  return heading+rows+boots+situationalItems(source.situational)+(feed&&!source.apKatarina&&!source.burst&&!source.focused&&!source.onHit?sourceBuilds(feed,source.skipSourceItem):'')
 }
 
 function dashboard(){
@@ -1769,7 +1938,7 @@ function dialog(title       ,content       ){
   if(!modal.querySelector('.effect-list')||!matchMedia('(pointer: coarse)').matches)modal.querySelector('input')?.focus()
 }
 function info(){
-  dialog('How it works','<div class="details"><p>ARAM Mayhem · Patch '+esc(catalog.patch)+' · '+collection.count+' champions.</p><p>Select an augment or item row to fill the next slot. Select a filled slot to remove it. Empty slots take you to that list.</p><p>Ranks and tiers use the saved patch data. Matchup picks keep their original grades. When comparing offers, only S through B picks can move into the matchup section. Three or four low-tier offers trigger a reroll hint.</p><p>Enemy profiles use common item builds for this patch. Tap a portrait to enter items or flag healing. Your entries take priority. Choose AD, AP or Tank to override Auto. Boots take one item slot. Upgrade an anti-heal component in place once the other five items are complete.</p><p>Your match stays in this browser. Game artwork from Riot Data Dragon and CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
+  dialog('How it works','<div class="details"><p>ARAM Mayhem · Patch '+esc(catalog.patch)+' · '+collection.count+' champions.</p><p>Select an augment or item row to fill the next slot. Select a filled slot to remove it. Empty slots take you to that list.</p><p>Ranks and tiers use the saved patch data. Matchup picks keep their original grades. When comparing offers, only S through B picks can move into the matchup section. Three or four low-tier offers trigger a reroll hint.</p><p>Both teams use common builds for this patch. Tap a portrait to enter items you see in game or flag enemy healing. Your entries take priority. Adding teammates helps identify champion combos, team buffs and shared defenses to shred. Choose AD, AP or Tank to override Auto. Boots take one item slot. Upgrade an anti-heal component in place once the other five items are complete.</p><p>Your match stays in this browser. Game artwork from Riot Data Dragon and CommunityDragon.</p><small>Mayhem Builder is not endorsed by Riot Games and does not reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</small></div>')
 }
 
 function closeList(input                 ){
@@ -1784,9 +1953,9 @@ function show(input                 ){
   if(!q&&kind!=='bought')return closeList(input)
   const {me,picks,offers,bought}=state
   const choices=kind==='offers'?offerCatalog().filter(name=>![...picks,...offers].includes(name)).map(name=>({id:name,name})):
-    kind==='seen'?Object.entries(items).filter(([id])=>!state.enemyItems?.[editingEnemy]?.includes(id)).map(([id,name])=>({id,name})):
+    kind==='seen'?Object.entries(items).filter(([id])=>!(state.allies.includes(editingEnemy)?state.allyItems:state.enemyItems)?.[editingEnemy]?.includes(id)).map(([id,name])=>({id,name})):
     kind==='bought'?Object.entries(items).filter(([id])=>!conflict(id,bought)&&!(me==='Cassiopeia'&&bootIds.includes(id))).map(([id,name])=>({id,name})).sort((a,b)=>a.name.localeCompare(b.name)):
-    kind==='me'?champs:champs.filter(c=>![me,...state.enemies].includes(c.id))
+    kind==='me'?champs:champs.filter(c=>![me,...state.enemies,...state.allies].includes(c.id))
   const feed=kind==='offers'?loadFeed(me):undefined
   const offerRank=(name       )=>{const i=feed?.aug.indexOf(name)??-1;return feed&&i>=0?augmentBadge(feed.tiers[i],i+1):''}
   const found=search(choices,q).slice(0,kind==='bought'?200:6)
@@ -1804,6 +1973,7 @@ function focusSearch(kind=''){
 }
 function chooseStage(tab       ){
   stage=tab==='items'?'items':'augments'
+  allySetup=false
   showAllItems=false
   teamOpen=false
 }
@@ -1817,38 +1987,41 @@ document.addEventListener('click',e=>{
     return best?best.click():focusSearch('me')
   }
   if(action==='info')return info()
-  if(action==='inspect'&&s.enemies.includes(id))return enemyDialog(id)
-  if((action==='seen'||action==='effect'||action==='auto-enemy')&&s.enemies.includes(editingEnemy)){
-    s.enemyItems??={}
+  if(action==='inspect'&&[...s.enemies,...s.allies].includes(id))return enemyDialog(id)
+  if((action==='seen'||action==='effect'||action==='auto-enemy')&&[...s.enemies,...s.allies].includes(editingEnemy)){
+    const observed=s.allies.includes(editingEnemy)?(s.allyItems??={}):(s.enemyItems??={})
     s.enemyEffects??={}
     const effects=s.enemyEffects[editingEnemy]||[]
-    const seen=s.enemyItems[editingEnemy]||[]
+    const seen=observed[editingEnemy]||[]
     if(action==='auto-enemy'){
-      delete s.enemyItems[editingEnemy]
+      delete observed[editingEnemy]
       delete s.enemyEffects[editingEnemy]
     }else if(action==='effect'&&healingEffects.includes(id)){
       s.enemyEffects[editingEnemy]=effects.includes(id)?effects.filter(x=>x!==id):effects.concat(id)
     }
-    else if(seen.includes(id))s.enemyItems[editingEnemy]=seen.filter(x=>x!==id)
-    else if(seen.length<6&&Object.hasOwn(items,id))s.enemyItems[editingEnemy]=seen.concat(id)
+    else if(seen.includes(id))observed[editingEnemy]=seen.filter(x=>x!==id)
+    else if(seen.length<6&&Object.hasOwn(items,id))observed[editingEnemy]=seen.concat(id)
     fitOnly=false
     render()
     return enemyDialog(editingEnemy)
   }
   if(action==='close')return modal.close()
   if(action==='bought'&&!id)return dialog('Add purchase',field('bought','Search items'))
-  if(action==='reset'&&(s.picks.length||s.bought.length||s.offers.length||s.enemies.length)){
-    return dialog('Start a new game?','<p>This clears the enemy team, picks and purchases.</p><div class="actions">'+btn('close','Cancel','','outline')+btn('confirm','New game','','primary')+'</div>')
+  if(action==='reset'&&(s.picks.length||s.bought.length||s.offers.length||s.enemies.length||s.allies.length)){
+    return dialog('Start a new game?','<p>This clears both teams, picks and purchases.</p><div class="actions">'+btn('close','Cancel','','outline')+btn('confirm','New game','','primary')+'</div>')
   }
   if(modal.open)modal.close()
   let focus=''
   if(action==='change-me'){s.me='';chooseStage('augments')}
   if(action==='reset'||action==='confirm'||action==='me'){
     state=empty()
+    allyOpen=false
     chooseStage('augments')
     if(action==='me'&&champion(id)){
       state.me=id
       state.enemies=s.enemies.filter(x=>x!==id)
+      state.allies=s.allies.filter(x=>x!==id)
+      allyOpen=state.allies.length>0
       stage='setup'
       focus='enemies'
     }
@@ -1857,6 +2030,14 @@ document.addEventListener('click',e=>{
   }
   if(action==='damage')s.damage=id==='AD'||id==='AP'||id==='Tank'?id:undefined
   if(action==='teams')teamOpen=!teamOpen
+  if(action==='switch-team'){
+    allySetup=!allySetup
+    focus=allySetup?'allies':'enemies'
+  }
+  if(action==='my-team'){
+    allyOpen=!allyOpen
+    if(allyOpen)focus='allies'
+  }
   if(action==='stage')chooseStage(id)
   if(action==='toggle-items')showAllItems=!showAllItems
   if(action==='theme')light=!light
@@ -1864,9 +2045,15 @@ document.addEventListener('click',e=>{
   if(action==='fit')fitOnly=!fitOnly
   if(action==='clear'){s.offers=[];fitOnly=false}
   if(action==='enemies'){
-    if(s.enemies.length<5&&champion(id)&&![s.me,...s.enemies].includes(id))s.enemies.push(id)
+    if(s.enemies.length<5&&champion(id)&&![s.me,...s.enemies,...s.allies].includes(id))s.enemies.push(id)
     if(stage==='setup'&&s.enemies.length===5)chooseStage('augments')
     else if(s.enemies.length<5)focus='enemies'
+    fitOnly=false
+  }
+  if(action==='allies'){
+    if(s.allies.length<4&&champion(id)&&![s.me,...s.enemies,...s.allies].includes(id))s.allies.push(id)
+    allyOpen=true
+    if(s.allies.length<4)focus='allies'
     fitOnly=false
   }
   if(action==='offers'&&s.offers.length<4&&!s.offers.includes(id)){
@@ -1883,10 +2070,11 @@ document.addEventListener('click',e=>{
   }
   if((action==='buy'||action==='bought')&&Object.hasOwn(items,id))recordPurchase(s,id)
   if(action.startsWith('drop-')){
-    const k=action.slice(5)                                       
+    const k=action.slice(5)                                                
     s[k]=s[k].filter(v=>v!==id)
     if(k==='enemies'&&s.enemyItems)delete s.enemyItems[id]
     if(k==='enemies'&&s.enemyEffects)delete s.enemyEffects[id]
+    if(k==='allies'&&s.allyItems)delete s.allyItems[id]
     fitOnly=false
     if(k==='picks'||k==='bought')chooseStage(k==='picks'?'augments':'items')
   }
@@ -1910,7 +2098,7 @@ document.addEventListener('pointerdown',e=>{
 })
 document.addEventListener('keydown',e=>{
   const t=e.target                    
-  if(stage==='setup'&&t.dataset.find==='enemies'&&!t.value&&e.key==='Enter'&&!e.isComposing){
+  if(stage==='setup'&&(t.dataset.find==='enemies'||t.dataset.find==='allies')&&!t.value&&e.key==='Enter'&&!e.isComposing){
     e.preventDefault();el('.advance').click();return
   }
   if(e.key==='/'&&state.me&&!modal.open&&t.dataset.find!=='offers'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
