@@ -146,6 +146,16 @@ h3{font-size:14px;letter-spacing:-.15px}
 .next:hover{background:var(--accent);color:var(--bg)}
 .foot{text-align:center;margin-top:20px;color:var(--muted);font-size:12px}
 .foot button{margin:auto;font-size:12px}
+.champion-tips{margin:14px 3px 0;color:var(--second);font-size:13px;line-height:1.45}
+.champion-tips button{width:100%;justify-content:flex-start;gap:7px;min-height:32px;font-weight:550}
+.champion-tips button:hover{color:var(--ink)}
+.champion-tips svg{width:16px;height:16px;color:var(--muted)}
+.champion-tips svg:last-child{margin-left:auto}
+.champion-tips [aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.champion-tips ul{margin:4px 0 0;padding:0 4px 0 20px}
+.champion-tips li{padding-left:3px}
+.champion-tips li+li{margin-top:7px}
+.champion-tips li::marker{color:var(--muted)}
 .filter,.comparison{min-height:34px;margin:15px 0 9px;gap:4px}
 .tabs{gap:4px}
 .tab{padding:7px 13px;border-radius:8px;font-weight:550;color:var(--second)}
@@ -188,6 +198,10 @@ header .frame{grid-template-columns:1fr auto;gap:12px;padding:15px 0}
 nav{grid-column:1/-1;grid-row:2}
 .game{display:flex;flex-direction:column;gap:15px;padding-top:17px}
 .game>*{width:100%}
+.game>aside{display:contents}
+.game>aside .foot{width:100%;margin-top:0}
+.champion-tips{order:-1;width:100%;margin:-10px 0 0}
+.champion-tips button{min-height:34px}
 .teams{order:-1;padding:0;background:transparent;border:none}
 .mobile-team{display:flex;width:100%;justify-content:flex-start;font-size:14px;color:var(--second);min-height:32px}
 .mobile-team span{margin-left:auto;font-size:12px;color:var(--muted)}
@@ -1910,6 +1924,363 @@ function patchIndex(extra                      ,rarityMap                      ,
 }
 
 ;
+// Two short team decisions per champion. Mark advice that needs an available ultimate.
+                                         
+const championPlans                                         ={
+  Aatrox:["Fight at the edge of your team’s range so allies can hit every knockup.",
+    {ultimate:"Use R when a takedown is close. The extension lets you lead the chase."}],
+  Ahri:["Stand off to one side so the wave can’t screen both you and your team.",
+    {ultimate:"Save a dash to Charm the diver who commits to your carry."}],
+  Akali:["Shroud the gap between their tanks and carries to split the fight.",
+    {ultimate:"Wait for allies to soften a target before using your R finisher."}],
+  Akshan:["Track who killed your teammates. Helping kill that target can restart a push.",
+    "Keep a swing route open so you survive long enough to secure the revive."],
+  Alistar:["If your carry is ahead, stay close and headbutt the first diver away.",
+    {ultimate:"When you dive, take tower aggro with R and leave before it expires."}],
+  Ambessa:[{ultimate:"Follow the first engage from an angle that gives R a line to their carry."},
+    "Dash across their retreat to keep them in range of your teammates."],
+  Amumu:["Wait until your damage dealers can reach the spot where Q will land.",
+    {ultimate:"Stagger R after allied stuns so your team gets a longer damage window."}],
+  Anivia:["Wall behind the first enemy to walk up so your team can fight them alone.",
+    {ultimate:"When outnumbered, keep R on the wave to buy time for respawns."}],
+  Annie:["Hold stun in a side brush to push their carries away from the wave.",
+    "If one diver is winning fights, keep a guaranteed Q stun for them."],
+  Aphelios:["Save purple ammo for a group root when your team wants to engage.",
+    "Pair white with red for a close fight, then take the tower with stacked chakrams."],
+  Ashe:["Scout the next brush with E before your frontline walks into it.",
+    {ultimate:"Aim R at a target allies can reach, then chain slows to keep them in range."}],
+  AurelionSol:["Use E on the wave to stack while denying their tower push.",
+    {ultimate:"Save the upgraded R for a fight your team can turn into a tower."}],
+  Aurora:[{ultimate:"Enter from the side so R cuts across their retreat and catches the backline."},
+    "Use the ring to pull attention away from your carries while they fire."],
+  Azir:["Place soldiers where their frontline has to stand to reach your carry.",
+    {ultimate:"When you’re the main damage source, save R to push divers off your team."}],
+  Bard:[{ultimate:"Freeze their backline with R as the frontline commits. Focus the isolated tanks."},
+    "Use the wave to line up Q stuns so allies can catch someone behind it."],
+  Belveth:["Let an ally start the fight so you can stay on one target and ramp up.",
+    {ultimate:"Take safe coral after a kill, then use true form to lead the tower push."}],
+  Blitzcrank:["Hold hook from a side brush to keep their carries off the wave.",
+    "When a diver gets through, pull them away from your carry and knock them up."],
+  Brand:["Start the burn on their frontline and spread it with E as the backline steps up.",
+    {ultimate:"Save R for clumped targets so the bounces pressure several enemies."}],
+  Braum:["Mark the first diver your team can hit so allies can finish the stun.",
+    "Move with your carry and angle E to cover their entire firing lane."],
+  Briar:[{ultimate:"Pick a target your allies can reach before committing to R."},
+    "Keep E available to stop a bad chase and push pursuers off your team."],
+  Caitlyn:["Trap one side of the tower so your team can aim spells down the other.",
+    "Use your range to chip the tower while traps cover the counterengage."],
+  Camille:[{ultimate:"Wait for your team to get in range before locking down a carry with R."},
+    "If a diver is winning fights, use your wall stun to buy your carry time."],
+  Cassiopeia:["Put W across the gap between their divers and your backline.",
+    {ultimate:"Hold R while kiting. Enemies chasing your carry have to face you."}],
+  Chogath:["Cast Q behind the enemy your team is hitting to cut off their retreat.",
+    "Save silence for the follow-up so their allies can’t rescue them."],
+  Corki:["Poke through the wave with rockets before your team commits.",
+    "Save Valkyrie to stay alive for the tower push after the fight."],
+  Darius:["Build five stacks on the closest safe target while peeling for your carries.",
+    "Once your passive is active, switch to fresh targets to spread full stacks."],
+  Diana:["Let your frontline draw out knockbacks before diving into a group.",
+    {ultimate:"Pull enemies into allied damage zones while your team is close enough to follow."}],
+  DrMundo:["Body-block a key disable with your passive so your carry can step up.",
+    "Chase only as far as your team can follow. Take the tower hits on the push."],
+  Draven:["Call for help securing a kill to cash in before you risk a dive.",
+    "Save E to knock a diver off course and keep your team firing."],
+  Ekko:["Drop W behind the frontline to cut their carries off from the fight.",
+    {ultimate:"Draw out key spells with a dive, then rewind while your team moves in."}],
+  Elise:["Look for Cocoons from brush while your team is close enough to burst.",
+    {ultimate:"On a coordinated dive, take tower aggro first and drop it with Rappel."}],
+  Evelynn:["Let your team pressure the wave while you threaten the side approach.",
+    "Mark a carry with W to force them back even if you can’t reach them."],
+  Ezreal:["Wear down one target before the fight so your team has an easy opening.",
+    {ultimate:"If your team is dead, use R down the wave to stall the siege."}],
+  Fiddlesticks:[{ultimate:"Help your team take brush control before the fight so R can fear on entry."},
+    "Wait for enemies to commit to an ally before cutting off their retreat."],
+  Fiora:[{ultimate:"Ult a diver near your carry so the healing zone lands under your team."},
+    "After a win, spend your attack resets on the tower while allies screen."],
+  Fizz:[{ultimate:"Throw R from a side angle to force their carries apart before an engage."},
+    "Keep E to survive their response and draw pressure away from your team."],
+  Galio:[{ultimate:"Let a teammate go in first, then R them as enemies collapse."},
+    "Stay near your carry with W ready if the enemy dive is the bigger threat."],
+  Gangplank:["Keep a barrel near your carry so diving them means walking into a slow.",
+    {ultimate:"Lay R across their backline to delay help for anyone your team catches."}],
+  Garen:["Silence the target your team is bursting before they can escape.",
+    "Keep spinning on a durable target to shred armor for allied physical damage."],
+  Gnar:["Ping your rage before it fills so allies are ready for Mega Gnar.",
+    {ultimate:"Pressure from the side to force enemies toward a wall or into allied fire."}],
+  Gragas:[{ultimate:"Split the fight with R by knocking one enemy toward your team."},
+    "When defending a carry, keep E to stop the first dash into them."],
+  Graves:["Smoke the enemy marksman as your team engages to deny their firing window.",
+    "Attack from a side angle so the wave can’t soak shots meant for their tank."],
+  Gwen:["Cut through the nearest tank while the mist keeps ranged threats out.",
+    {ultimate:"Aim R through the frontline to slow the carries trying to follow them."}],
+  Hecarim:[{ultimate:"Charge from a side angle and use R to drive their backline toward allies."},
+    "Use E to push a priority target back into your team’s damage."],
+  Heimerdinger:["Spread turrets around the space your team wants to hold before a fight.",
+    "Keep a spare turret to block a hook aimed at your carry."],
+  Hwei:["Lay QE across the wave to stall pushes while allies regroup.",
+    "Save fear for a diver, or pull a group into allied damage with EE."],
+  Illaoi:["Set up tentacles where the next wave will meet and let enemies walk in.",
+    "Pull a spirit into your team’s reach so everyone can punish one exposed target."],
+  Irelia:["Leave a path of low minions to reach the backline once allies engage.",
+    {ultimate:"Cut across their retreat with R so your team can catch the slowed targets."}],
+  Ivern:[{ultimate:"Send Daisy ahead to check brush and absorb skillshots before your team moves."},
+    "Shield whoever is in contact so the explosion slows targets for allies."],
+  Janna:["Keep tornado ready to interrupt the first dash toward your carry.",
+    {ultimate:"Use R to reset a losing fight, then heal while your team regroups."}],
+  JarvanIV:[{ultimate:"Trap immobile carries when allied area damage is ready."},
+    "Plant your flag near teammates hitting the tower to boost their attack speed."],
+  Jax:["Stand between their auto attackers and your carry while E is active.",
+    "Save a leap target near your team so you can return to peel after diving."],
+  Jayce:["Fire through the gate before an engage to soften the target your team wants.",
+    "Place the gate across your team’s path so everyone can chase or retreat."],
+  Jhin:["Watch for allied poke marks and follow with W to turn chip damage into a pick.",
+    {ultimate:"Use R to slow escape routes while your frontline closes the gap."}],
+  Jinx:["Hit the safest target your team can finish to start the reset chain.",
+    "Use the first speed burst to take the tower if the survivors are too far away."],
+  KSante:["Hold the line in tank form while your carries have room to deal damage.",
+    {ultimate:"Use All Out to take a diver away from your backline when they commit."}],
+  Kaisa:[{ultimate:"Let allies mark a target with crowd control before you commit with R."},
+    "Land on your team’s side of the target so they can still protect you."],
+  Kalista:[{ultimate:"Bind a frontline ally so they can start a fight or escape a bad engage."},
+    "Stack spears on the first tank in reach and Rend to slow the chase."],
+  Karma:["Poke through minions with Q to soften defenders before the wave arrives.",
+    {ultimate:"Switch to empowered E to move the whole team through a choke together."}],
+  Karthus:["Lay W across the enemy retreat to slow them and amplify allied magic damage.",
+    {ultimate:"If you fall defending a tower, clear the wave in passive before you ult."}],
+  Kassadin:["Let allies draw out stuns before you jump onto a wounded carry.",
+    {ultimate:"Keep mana for a second R so you can survive and push after the cleanup."}],
+  Katarina:[{ultimate:"Wait for key interrupts to land before you channel R."},
+    "Start on whoever your allies can finish to unlock your next set of jumps."],
+  Kayle:["Use W to help your frontline reach a fight without spending Flash.",
+    {ultimate:"Ult the ally drawing the most fire, then keep attacking from safety."}],
+  Kayn:["As Rhaast, line up W through the frontline to set up allied damage.",
+    "As Shadow Assassin, threaten from the side while your team pushes the wave."],
+  Kennen:["Hold a side brush to force their carries away from the wave.",
+    {ultimate:"Enter with R after their first knockback so allies can follow the stuns."}],
+  Khazix:["Let your team clear the wave so nearby enemies lose their isolation cover.",
+    "Keep your leap for a separated target once the fight spreads out."],
+  Kindred:[{ultimate:"Place R with your carry near the edge so fewer enemies can share the save."},
+    "Pick a mark your team can reach and ping it before the fight."],
+  Kled:[{ultimate:"Ping your R target so teammates can follow the speed trail into combat."},
+    "When dismounted, fight near allies who can buy you time to remount."],
+  KogMaw:["Ping W before the fight so your frontline knows when to hold its ground.",
+    "When W ends, slow the chase with E and back up with your team."],
+  Leblanc:["Threaten a side angle so their carries have to back away from the wave.",
+    "Chain the first diver if your own carry is the one winning fights."],
+  LeeSin:[{ultimate:"Kick a diver through their teammates to peel and set up a group knockup."},
+    "Shield a teammate going in, then slow nearby enemies to keep them in reach."],
+  Leona:["Choose an engage your team can reach before the first stun wears off.",
+    "When your carry is ahead, save Q to stop the first diver on them."],
+  Lillia:[{ultimate:"Tag several targets before R and ping the one your team should wake first."},
+    "Kite around your frontline to keep the burn going without taking the first hit."],
+  Lissandra:["Lock down the enemy your team can kill first to start the thrall chain.",
+    {ultimate:"Self-ult in the middle when they turn on you so allies can follow safely."}],
+  Locke:["Keep Q on one target to give your team a stronger slow to follow.",
+    "Commit W after allied poke lands so you can finish wounded targets quickly."],
+  Lucian:["Trade when an ally shields or buffs you to spend your bonus damage.",
+    {ultimate:"Sweep R down the lane to force defenders away from an approaching wave."}],
+  Lulu:["Speed up your carry when they’re free to fire. Save W if a diver is waiting.",
+    {ultimate:"Use R as enemies collapse on your carry to knock them up together."}],
+  Lux:["Hold E across one escape route so allies can cover the other.",
+    "Throw W through your frontline and move to shield them again on its return."],
+  Malphite:[{ultimate:"Wait for allies to get close enough to follow your R before you launch."},
+    "Use E on their fastest attacker to cut their damage against your frontline."],
+  Malzahar:["Keep E spreading through the wave to stall a siege while teammates respawn.",
+    "Save suppression for the threat your team can’t otherwise pin down."],
+  Maokai:["Seed the next brush before your wave arrives so allies can advance safely.",
+    {ultimate:"Send R diagonally across the lane to squeeze enemies toward your team."}],
+  MasterYi:["Wait for the first round of stuns, then enter on a target allies have softened.",
+    "Keep Q for the next disable so you can stay alive through the reset chain."],
+  Mel:["Stand where W can erase a key projectile headed toward your backline.",
+    "Hold E for a group your frontline has gathered so allies can keep hitting."],
+  Milio:["Give your carry W when they can use the extra reach to hit safely.",
+    {ultimate:"Stay outside the first wave of crowd control so you can cleanse allies with R."}],
+  MissFortune:[{ultimate:"Wait for allied lockdown, then angle R along the enemy retreat."},
+    "Place E behind the first target your team catches to slow their escape."],
+  Mordekaiser:[{ultimate:"If your carry is ahead, take their diver into R to buy free firing time."},
+    "Pull an exposed target into allied damage with E before walking forward."],
+  Morgana:["Black Shield the teammate whose next action matters most, before the disable.",
+    "Hold Q for the diver when your team already has a safe way to start fights."],
+  Naafiri:["Harass with Q until your team creates a wounded target worth diving.",
+    "Keep W for their response so you can survive to chase the next target."],
+  Nami:["Empower the ally most likely to land the first hit so your team can catch up.",
+    {ultimate:"Send R through teammates on the way to the fight to speed up their follow-up."}],
+  Nasus:["Wither the main auto attacker even while you’re fighting the frontline.",
+    "Drop E under the target your marksman is hitting to strip armor."],
+  Nautilus:[{ultimate:"Aim R through the frontline at a carry to knock up several enemies."},
+    "Spread your passive roots across divers to buy your team more firing time."],
+  Neeko:[{ultimate:"Hide among the wave to threaten R without giving up your team’s position."},
+    "Once allies commit, root through the frontline to catch the carries behind it."],
+  Nidalee:["Trap brush exits so your team sees flanks before stepping up to siege.",
+    "Give E to the teammate hitting the tower for the attack speed boost."],
+  Nilah:["Share W with a nearby carry as the enemy auto attackers commit.",
+    {ultimate:"Pull enemies into allied area damage with R so your team benefits from the heal."}],
+  Nocturne:["Start darkness as your team engages, then dive the carry who gets isolated.",
+    "Tether the first diver with E to force them away from your backline."],
+  Nunu:["Roll a snowball alongside your team so they’re in range when it lands.",
+    {ultimate:"Use R around your own carries to slow an entire dive."}],
+  Olaf:[{ultimate:"Use R once you can stay in melee so their backline has to keep moving."},
+    "Throw axes along the escape path to keep targets in your team’s reach."],
+  Orianna:[{ultimate:"Put the ball on your initiator before they go in and ping when R is ready."},
+    "Use W on the path between your teams to speed allies in and slow pursuers."],
+  Ornn:[{ultimate:"Start R while allies can still close the gap and line up the return knockup."},
+    "Prioritize a masterwork for the teammate carrying your fights."],
+  Pantheon:[{ultimate:"Land R behind a fight your team has started to cut off the retreat."},
+    "Stun the priority target, then face E into the damage coming toward your team."],
+  Poppy:["Stand next to your carry with W ready to shut down incoming dashes.",
+    {ultimate:"Charge R to remove their frontline while your team fights the rest."}],
+  Pyke:["Threaten a hook from the side to make defenders back away from the wave.",
+    {ultimate:"Join your team’s burst with R to share gold and chain another execute."}],
+  Qiyana:["Control the edge of the lane so enemies have to respect a wall stun.",
+    {ultimate:"Use brush stealth to wait for your team before committing to R."}],
+  Quinn:["Use W before your team enters contested brush to expose an ambush.",
+    "Blind their ranged carry with Q while your frontline closes the gap."],
+  Rakan:["Leave an ally in E range so you can disengage and shield them after diving.",
+    {ultimate:"Sweep R across the enemies already fighting your team, then knock them up."}],
+  Rammus:["Roll in when allies can follow and taunt the most dangerous auto attacker.",
+    "If they dive first, turn back and taunt the threat on your carry."],
+  RekSai:["Track movement in brush while burrowed and ping before allies step up.",
+    "Save a knockup for the diver your backline is struggling to escape."],
+  Rell:["Pull targets together as you land so allies can hit the whole group.",
+    "Use Q to break shields just before your team’s burst lands."],
+  Renata:[{ultimate:"Send R down the lane once enemies have committed to running at your team."},
+    "Give W to an ally who can help secure a takedown before the bailout ends."],
+  Renekton:["Use the wave to build Fury before your team looks for a pick.",
+    "Break a shield with empowered W so your team can burst through it."],
+  Rengar:["Control a forward brush so their backline has to give your team space.",
+    "Use empowered E to hold a target for allies when a solo burst won’t kill."],
+  Riven:["Keep a dash for the moment your frontline pins down a carry.",
+    "If they dive first, chain W and the third Q to protect your damage dealers."],
+  Rumble:[{ultimate:"Lay R between their frontline and backline to delay reinforcements."},
+    "Use harpoons to slow the first diver chasing your carry."],
+  Ryze:["Use the wave to spread Flux and pressure several defenders at once.",
+    "Root the diver on your carry, then use the rune speed to kite together."],
+  Samira:[{ultimate:"Build Style from range while allies draw out the stuns that can stop R."},
+    "Save W for a key projectile aimed at you or a nearby teammate."],
+  Sejuani:["Fight alongside melee allies so their attacks build your stun faster.",
+    {ultimate:"Save R for the next target once your team has locked down the first."}],
+  Senna:["Line up Q through a teammate to heal them while poking the opposing line.",
+    {ultimate:"Fire R early enough to shield your frontline through the first burst."}],
+  Seraphine:[{ultimate:"Line up R through your frontline to extend its reach into the backline."},
+    "Hold an echo for W when several allies need a shield and heal together."],
+  Sett:[{ultimate:"Carry their highest-health tank into the backline with R for a bigger impact."},
+    "If your carry needs space, take the diver away from them instead."],
+  Shaco:["Set boxes along your team’s retreat before anyone commits.",
+    {ultimate:"Send your clone into contested brush to draw out spells before allies enter."}],
+  Shen:["Stand on your carry with W to block a burst of basic attacks for both of you.",
+    {ultimate:"If your diver goes first, shield them with R and taunt as you arrive."}],
+  Shyvana:[{ultimate:"Rebuild Fury on the wave and ping when dragon form is available."},
+    "Time W to soak the first burst while your teammates close the gap."],
+  Singed:["Lay glue behind the first enemy who commits to cut off their escape.",
+    "Fling a diver away from your carry, or an exposed marksman toward your team."],
+  Sion:["Charge Q from brush over the path enemies need to reach your wave.",
+    "In passive, clear their minions if that will save your tower."],
+  Sivir:["Use ricochets on the frontline to reach carries who group behind it.",
+    {ultimate:"Press R as your team starts moving so the slowest allies reach the fight too."}],
+  Skarner:["Hold a side angle so E can catch an enemy against the lane wall.",
+    {ultimate:"Drag suppressed targets back into your team’s damage, away from their support."}],
+  Smolder:["Line up Q last-hits with poke on champions so stacking also pressures the wave.",
+    "Save E for an escape so you’re still firing when enemies reach execute range."],
+  Sona:["Keep allies in aura range between casts to get more out of each spell.",
+    "Use the W power chord on their biggest threat just before the burst lands."],
+  Soraka:["Hold silence for the moment a diver lands on your carry.",
+    "Land Q before healing allies to conserve health through a long siege."],
+  Swain:[{ultimate:"Play around your frontline during R so enemies must fight inside the drain."},
+    "Drop W behind a rooted target to slow the retreat as your team moves up."],
+  Sylas:[{ultimate:"Steal the tool your team is missing before the fight, whether engage or peel."},
+    "Stay near the focus target so W can buy time for another round of spells."],
+  Syndra:["Set spheres across the lane before a siege so E threatens several angles.",
+    {ultimate:"After R, sweep the scattered spheres through anyone chasing your team."}],
+  TahmKench:[{ultimate:"Stay in Devour range of the teammate the enemy keeps diving."},
+    "Stack your passive on the first diver so Q can hold them still for allies."],
+  Taliyah:["Lay E between your carry and enemy divers before they dash.",
+    {ultimate:"Wall off reinforcements after the first enemy steps into your team."}],
+  Talon:[{ultimate:"Wait for allies to draw attention, then enter from a side brush with R."},
+    "Force their carries away from the fight even if you can’t finish the kill."],
+  Taric:["Link to your initiator so your stun threatens both the front and back lines.",
+    {ultimate:"Start R before the burst arrives. Your team needs time to group for it."}],
+  Teemo:[{ultimate:"Stagger mushrooms along the retreat to slow the chase in stages."},
+    "Save blind for the attacker who commits to your carry."],
+  Thresh:["Leave a lantern behind your engage so an ally can join from safety.",
+    "When protecting a lead, hold Flay to interrupt a dash onto your carry."],
+  Tristana:["Put E on the tower after a win and spend Q while the wave is still alive.",
+    {ultimate:"Keep R to knock away the first diver so you can keep hitting."}],
+  Trundle:[{ultimate:"Ult their tank after their defensive buff starts and focus them with your team."},
+    "Place pillar behind the target to cut them off from help."],
+  Tryndamere:[{ultimate:"Draw their backline away from the fight while R keeps you alive."},
+    "Keep a spin for the way out so you can hit the tower after the fight."],
+  TwistedFate:["Walk up with gold card ready to zone defenders away from your wave.",
+    {ultimate:"Use Destiny for vision before a push into brush. Only port if allies can follow."}],
+  Twitch:[{ultimate:"Open from an angle that lines up several targets for R."},
+    "Wait for the first engage so your team can cover you when you appear."],
+  Udyr:["Use E on different enemies to interrupt several threats in one fight.",
+    {ultimate:"Awaken R in a choke to slow the chase while allies reposition."}],
+  Urgot:["Focus the frontliner your team can bring into execute range first.",
+    {ultimate:"Move toward the rest of their team as R finishes to spread the fear."}],
+  Varus:[{ultimate:"Use R on the first enemy to commit so their teammates have to spread out."},
+    "Place E under the focus target when their healing is about to come through."],
+  Vayne:["Stay near your support and burn through the closest tank with Silver Bolts.",
+    "Save Condemn to push a diver off a teammate, even without a wall stun."],
+  Veigar:["Place the cage across their formation to split the frontline from its support.",
+    {ultimate:"Hold R until your team has softened a priority target enough to finish."}],
+  Velkoz:["Angle Q around the wave to slow a target for your team’s next skillshot.",
+    {ultimate:"Wait for allied lockdown before R so the target stays in the beam."}],
+  Vex:["Keep fear ready when your carry is vulnerable to a dive.",
+    {ultimate:"Follow R onto a target teammates can finish quickly to unlock the next cast."}],
+  Vi:[{ultimate:"Ping your R target before going in so allies can line up their burst."},
+    "If your carry is ahead, save Q to knock a diver off them."],
+  Viego:["Attack the enemy your team can kill first, even if it’s the tank.",
+    "Look for a stun or slow in the body you take to set up the next reset."],
+  Viktor:["Put gravity field between their frontline and backline to delay the follow-up.",
+    {ultimate:"Keep the storm moving over the enemies your team has pinned down."}],
+  Vladimir:[{ultimate:"Open with R on a group just before allied burst to amplify the whole combo."},
+    "Use pool after drawing their attention so your team gets time to attack."],
+  Volibear:[{ultimate:"Ping before diving so your team can use the full tower disable from R."},
+    "Keep fighting near allies long enough to get a second W on the marked target."],
+  Warwick:["Follow up allied poke on a wounded enemy to start the hunt.",
+    {ultimate:"Use E to scatter divers off your carry and R to hold the biggest threat."}],
+  MonkeyKing:[{ultimate:"Approach from the side and save the second spin for their counterattack."},
+    "Use Q on the target your marksman is hitting to strip armor."],
+  Xayah:["Build a feather field across the lane your team is defending.",
+    "Hold E until divers commit so your whole team can punish the root."],
+  Xerath:["Chip down their waveclear champion so your minions can reach the tower.",
+    {ultimate:"Use R to cut off a retreat when your frontline is chasing."}],
+  XinZhao:[{ultimate:"Use R to separate your chosen target from the rest of their team."},
+    "Stay near your carry and knock up the first diver with your third Q."],
+  Yasuo:["Place Wind Wall across the main firing lane so several allies can step up.",
+    {ultimate:"Follow a knockup your teammates can reach and keep an exit through the wave."}],
+  Yone:["Start E from a spot your allies can defend while you pressure their carries.",
+    {ultimate:"Aim R along an allied stun to group targets for the next round of damage."}],
+  Yorick:["Use the cage to split off a frontliner or delay a dive onto your carry.",
+    {ultimate:"Keep the Maiden alive through the fight so she can help push the next wave."}],
+  Yunara:["Build Q on the wave before your frontline steps up to fight.",
+    "Hit the closest safe target so your splash reaches enemies clustered behind it."],
+  Yuumi:["Attach to the ally who can keep dealing damage through the longest fight.",
+    {ultimate:"Aim R through injured teammates toward the enemies chasing them."}],
+  Zaahen:["Stack Determination on their frontline before committing to the backline.",
+    "Pull enemies into allied damage with W while your team is still in reach."],
+  Zac:["Launch from fog when allies can follow the landing, then pull enemies together.",
+    "If you split into blobs, ping your allies to hold the area for your revive."],
+  Zed:["Threaten a side angle to pull their support away from the frontline.",
+    "Use a forward W to draw out defensive spells before your frontline commits."],
+  Zeri:[{ultimate:"Build speed on the closest safe target and keep R going from behind your line."},
+    "Use W through terrain to soften defenders before your wave arrives."],
+  Ziggs:["Clear the wave from safety when your team needs time to respawn.",
+    "Keep W ready for the tower execute so a short push still takes the objective."],
+  Zilean:["Speed up your initiator as they go in, then bomb the enemies around them.",
+    {ultimate:"Keep R range on the ally your team needs alive to finish the fight."}],
+  Zoe:["Ping a sleeping target so allies hold small hits for the biggest wake-up burst.",
+    "Send bubbles through terrain to force defenders away from the wave."],
+  Zyra:["Grow plants in contested brush before allies walk in to check it.",
+    {ultimate:"Use R over your plants when enemies commit to fighting in that space."}],
+}
+function championTips(me       ,picks         ){
+  const locked=picks.includes('Back To Basics')
+  return (championPlans[me]||[]).flatMap(tip=>typeof tip==='string'?[tip]:locked?[]:[tip.ultimate])
+}
+
+;
+
 
 
 
@@ -1926,6 +2297,7 @@ const rarities                      ={S:'Silver',G:'Gold',P:'Prismatic'}
 const key='mayhem-builder.v1'
 let stage='augments',teamOpen=false,fitOnly=false,allySetup=false,allyOpen=false
 let showAllItems=false
+let showTips                  
 let state=empty(),rarity='',light=false,saveError=false
 const el=(q       )=>document.querySelector(q)               
 const app=el('#app'), modal=el('dialog')                     
@@ -2007,6 +2379,7 @@ function save(){
   try{localStorage.setItem(key,JSON.stringify({state,rarity,light,stage,allySetup,teamVersion:1}))}catch{saveError=true}
 }
 const shapes                      ={
+  bulb:'<path d="M9 18h6m-5 3h4M9 15c0-3-3.5-3.3-3.5-7.2a6.5 6.5 0 0 1 13 0C18.5 11.7 15 12 15 15Z"/>',
 bag:'<rect x="4" y="6.5" width="16" height="14.5" rx="3"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a6 5 0 0 1 6-4h2a6 5 0 0 1 6 4v2m-1-16a3.5 3.5 0 0 1 0 7m3 3q4 1 4 6"/>',
   restart:'<path d="M4 5v5h5M4 10a8 8 0 1 1 1 7"/>',
@@ -2213,13 +2586,21 @@ function itemView(source            ,feed                   ){
   return heading+rows+boots+situationalItems(source.situational)+(feed&&!source.apKatarina&&!source.burst&&!source.focused&&!source.onHit?sourceBuilds(feed,source.skipSourceItem,source.corkiPaths):'')
 }
 
+function tipList(){
+  const tips=championTips(state.me,state.picks)
+  if(!tips.length)return ''
+  const open=showTips??matchMedia('(min-width:851px)').matches
+  return '<section class="champion-tips"><button type="button" data-do="tips" aria-controls="tips-list" aria-expanded="'+open+'">'+
+    icon('bulb')+'Champion tips'+icon('down')+'</button><ul id="tips-list"'+(open?'':' hidden')+'>'+
+    tips.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></section>'
+}
 function dashboard(){
   const feed=loadFeed(state.me),source=patch.options(feed,state)
   const aug=stage==='augments'
   const change=aug?(state.picks.length===maxPicks?'':btn('stage:items','Go to items'+icon('right'),'','forward')):btn('stage:augments',icon('spark')+(state.picks.length===maxPicks?'View augments':'Next augment')+icon('right'),'','forward next')
   return playerBar()+'<main class="frame game"><section class="main-view">'+
     (aug?augmentsView(source):itemView(source,feed))+'</section>'+teamBox(source)+
-    '<aside>'+change+'<div class="foot">'+textBtn('info','Mayhem Builder · Patch '+catalog.patch)+
+    '<aside>'+change+tipList()+'<div class="foot">'+textBtn('info','Mayhem Builder · Patch '+catalog.patch)+
     (saveError?' · Storage unavailable':'')+'</div></aside></main>'
 }
 function render(){
@@ -2284,6 +2665,12 @@ document.addEventListener('click',e=>{
     return best?best.click():focusSearch('me')
   }
   if(action==='info')return info()
+  if(action==='tips'){
+    showTips=b.getAttribute('aria-expanded')!=='true'
+    b.setAttribute('aria-expanded',String(showTips))
+    el('#tips-list').hidden=!showTips
+    return
+  }
   if(action==='inspect'&&[...s.enemies,...s.allies].includes(id))return enemyDialog(id)
   if((action==='seen'||action==='effect'||action==='auto-enemy')&&[...s.enemies,...s.allies].includes(editingEnemy)){
     const observed=s.allies.includes(editingEnemy)?(s.allyItems??={}):(s.enemyItems??={})
@@ -2312,6 +2699,7 @@ document.addEventListener('click',e=>{
   if(action==='change-me'){s.me='';chooseStage('augments')}
   if(action==='reset'||action==='confirm'||action==='me'){
     state=empty()
+    showTips=undefined
     allyOpen=false
     chooseStage('augments')
     if(action==='me'&&champion(id)){
